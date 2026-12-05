@@ -1,0 +1,42 @@
+# Story board for epic-domain-reference
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "DOC-01"
+title = "Generate bilingual field inventory"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = false
+after = ""
+done_when = "Generator outputs Spanish and English inventories and CI drift check passes."
+
+[[stories]]
+id = "DOC-02"
+title = "Editorial meanings and invariants"
+status = "DEFERRED"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = "DOC-01"
+done_when = "Both languages explain purpose, lifecycle, validation, units, inherited/computed fields and events."
+
+[[stories]]
+id = "DOC-03"
+title = "Relationship diagrams and source links"
+status = "DEFERRED"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = "DOC-02"
+done_when = "Diagrams and source links are accurate for each domain context in both languages."
+
+[[stories]]
+id = "DOC-04"
+title = "Separate older mixed reference"
+status = "DEFERRED"
+requirements = ["R3"]
+constraints = ["C1"]
+hitl = true
+after = "DOC-02"
+done_when = "Decide scope and clearly distinguish domain, API DTO, and Mongo document references."

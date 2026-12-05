@@ -1,0 +1,640 @@
+# Master board. Story detail and local R/C IDs live in each epic tickets.toml.
+# BUILT means code/artifact exists but awaits verification and user DONE sign-off.
+# APPROVED means actionable scope from the source proposal; DRAFT needs a decision.
+
+[[initiatives]]
+id = "mobile-ux"
+title = "Mobile UX"
+status = "APPROVED"
+spec = "../initiative-mobile-ux/initiative-mobile-ux.md"
+
+[[initiatives]]
+id = "notifications-platform"
+title = "Notifications platform"
+status = "APPROVED"
+spec = "../initiative-notifications-platform/initiative-notifications-platform.md"
+
+[[initiatives]]
+id = "bilingual-docs"
+title = "Bilingual domain docs"
+status = "APPROVED"
+spec = "../initiative-bilingual-docs/initiative-bilingual-docs.md"
+
+[[initiatives]]
+id = "demo-data"
+title = "Parameterized demo data for UI review"
+status = "APPROVED"
+spec = "../initiative-demo-data/initiative-demo-data.md"
+
+[[initiatives]]
+id = "sales-history"
+title = "Sales history, returns, and cancellations"
+status = "APPROVED"
+spec = "../initiative-sales-history/initiative-sales-history.md"
+
+[[initiatives]]
+id = "domain-hardening"
+title = "Domain authorization hardening"
+status = "DONE"
+spec = "../initiative-domain-hardening/initiative-domain-hardening.md"
+
+[[epics]]
+id = "epic-sales-read-access"
+initiative = "sales-history"
+status = "DONE"
+after = ""
+spec = "../initiative-sales-history/epic-sales-read-access/epic-sales-read-access.md"
+board = "../initiative-sales-history/epic-sales-read-access/tickets.toml"
+
+[[stories]]
+id = "SALES-01"
+epic = "epic-sales-read-access"
+status = "DONE"
+hitl = false
+board = "../initiative-sales-history/epic-sales-read-access/tickets.toml"
+
+[[epics]]
+id = "epic-product-creation"
+initiative = "mobile-ux"
+status = "DONE"
+after = ""
+spec = "../initiative-mobile-ux/epic-product-creation/epic-product-creation.md"
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[stories]]
+id = "UX-01"
+epic = "epic-product-creation"
+status = "DONE"
+hitl = false
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[stories]]
+id = "UX-02"
+epic = "epic-product-creation"
+status = "DONE"
+hitl = false
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[stories]]
+id = "UX-03"
+epic = "epic-product-creation"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[stories]]
+id = "UX-04"
+epic = "epic-product-creation"
+status = "DONE"
+hitl = false
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[stories]]
+id = "UX-05"
+epic = "epic-product-creation"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[stories]]
+id = "UX-06"
+epic = "epic-product-creation"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-product-creation/tickets.toml"
+
+[[epics]]
+id = "epic-catalog-access"
+initiative = "mobile-ux"
+status = "DONE"
+after = ""
+spec = "../initiative-mobile-ux/epic-catalog-access/epic-catalog-access.md"
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[stories]]
+id = "UX-07"
+epic = "epic-catalog-access"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[stories]]
+id = "UX-08"
+epic = "epic-catalog-access"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[stories]]
+id = "UX-09"
+epic = "epic-catalog-access"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[stories]]
+id = "UX-11"
+epic = "epic-catalog-access"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[stories]]
+id = "UX-12"
+epic = "epic-catalog-access"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[stories]]
+id = "UX-13"
+epic = "epic-catalog-access"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-catalog-access/tickets.toml"
+
+[[epics]]
+id = "epic-variant-management"
+initiative = "mobile-ux"
+status = "DONE"
+after = ""
+spec = "../initiative-mobile-ux/epic-variant-management/epic-variant-management.md"
+board = "../initiative-mobile-ux/epic-variant-management/tickets.toml"
+
+[[stories]]
+id = "UX-10"
+epic = "epic-variant-management"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-variant-management/tickets.toml"
+
+[[stories]]
+id = "UX-16"
+epic = "epic-variant-management"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-variant-management/tickets.toml"
+
+[[epics]]
+id = "epic-checkout-operations"
+initiative = "mobile-ux"
+status = "DONE"
+after = ""
+spec = "../initiative-mobile-ux/epic-checkout-operations/epic-checkout-operations.md"
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-15"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-17"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-18"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-23"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+after = "UX-18"
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-19"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-20"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-21"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[stories]]
+id = "UX-22"
+epic = "epic-checkout-operations"
+status = "DONE"
+hitl = true
+after = "DEMO-02"
+board = "../initiative-mobile-ux/epic-checkout-operations/tickets.toml"
+
+[[epics]]
+id = "epic-dashboard"
+initiative = "mobile-ux"
+status = "DONE"
+after = ""
+spec = "../initiative-mobile-ux/epic-dashboard/epic-dashboard.md"
+board = "../initiative-mobile-ux/epic-dashboard/tickets.toml"
+
+[[stories]]
+id = "UX-14"
+epic = "epic-dashboard"
+status = "DONE"
+hitl = true
+board = "../initiative-mobile-ux/epic-dashboard/tickets.toml"
+
+[[epics]]
+id = "epic-core-notifications"
+initiative = "notifications-platform"
+status = "DONE"
+after = ""
+spec = "../initiative-notifications-platform/epic-core-notifications/epic-core-notifications.md"
+board = "../initiative-notifications-platform/epic-core-notifications/tickets.toml"
+
+[[stories]]
+id = "NOTIF-01"
+epic = "epic-core-notifications"
+status = "DONE"
+hitl = false
+board = "../initiative-notifications-platform/epic-core-notifications/tickets.toml"
+
+[[stories]]
+id = "NOTIF-02"
+epic = "epic-core-notifications"
+status = "DONE"
+hitl = true
+board = "../initiative-notifications-platform/epic-core-notifications/tickets.toml"
+
+[[stories]]
+id = "NOTIF-03"
+epic = "epic-core-notifications"
+status = "DONE"
+hitl = true
+board = "../initiative-notifications-platform/epic-core-notifications/tickets.toml"
+
+[[stories]]
+id = "NOTIF-04"
+epic = "epic-core-notifications"
+status = "DONE"
+hitl = false
+board = "../initiative-notifications-platform/epic-core-notifications/tickets.toml"
+
+[[stories]]
+id = "NOTIF-06"
+epic = "epic-core-notifications"
+status = "DONE"
+hitl = true
+after = "NOTIF-02"
+board = "../initiative-notifications-platform/epic-core-notifications/tickets.toml"
+
+[[epics]]
+id = "epic-notification-expansion"
+initiative = "notifications-platform"
+status = "DRAFT"
+after = "epic-core-notifications"
+spec = "../initiative-notifications-platform/epic-notification-expansion/epic-notification-expansion.md"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-05"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-08"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = false
+after = "NOTIF-05"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-18"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = false
+after = "NOTIF-08"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-10"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = "NOTIF-18"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-19"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = ["NOTIF-18", "NOTIF-10"]
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-09"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = "NOTIF-19"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-20"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = "NOTIF-09"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-07"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = "NOTIF-20"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-23"
+epic = "epic-notification-expansion"
+status = "DEFERRED"
+hitl = true
+after = "NOTIF-07"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-24"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = ["NOTIF-03", "NOTIF-20", "NOTIF-07"]
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-11"
+epic = "epic-notification-expansion"
+status = "DONE"
+hitl = true
+after = ["NOTIF-10", "NOTIF-09", "NOTIF-20"]
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-12"
+epic = "epic-notification-expansion"
+status = "BUILT"
+hitl = true
+after = "NOTIF-10"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-22"
+epic = "epic-notification-expansion"
+status = "DRAFT"
+hitl = true
+after = "NOTIF-12"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-13"
+epic = "epic-notification-expansion"
+status = "DRAFT"
+hitl = true
+after = "NOTIF-12"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-14"
+epic = "epic-notification-expansion"
+status = "DRAFT"
+hitl = true
+after = "NOTIF-20"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-15"
+epic = "epic-notification-expansion"
+status = "APPROVED"
+hitl = true
+after = "NOTIF-10"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-16"
+epic = "epic-notification-expansion"
+status = "DRAFT"
+hitl = true
+after = "NOTIF-10"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-17"
+epic = "epic-notification-expansion"
+status = "DRAFT"
+hitl = true
+after = "NOTIF-10"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+[[stories]]
+id = "NOTIF-21"
+epic = "epic-notification-expansion"
+status = "DRAFT"
+hitl = true
+after = "NOTIF-10"
+board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+
+
+[[epics]]
+id = "epic-inventory-reorder-alerts"
+initiative = "notifications-platform"
+status = "DONE"
+after = "epic-core-notifications"
+spec = "../initiative-notifications-platform/epic-inventory-reorder-alerts/epic-inventory-reorder-alerts.md"
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[stories]]
+id = "INV-01"
+epic = "epic-inventory-reorder-alerts"
+status = "DONE"
+hitl = false
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[stories]]
+id = "INV-02"
+epic = "epic-inventory-reorder-alerts"
+status = "BUILT"
+hitl = true
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[stories]]
+id = "INV-03"
+epic = "epic-inventory-reorder-alerts"
+status = "DONE"
+hitl = false
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[stories]]
+id = "INV-04"
+epic = "epic-inventory-reorder-alerts"
+status = "BUILT"
+hitl = true
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[stories]]
+id = "INV-05"
+epic = "epic-inventory-reorder-alerts"
+status = "DONE"
+hitl = true
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[stories]]
+id = "INV-06"
+epic = "epic-inventory-reorder-alerts"
+status = "BUILT"
+hitl = true
+after = "INV-04"
+board = "../initiative-notifications-platform/epic-inventory-reorder-alerts/tickets.toml"
+
+[[epics]]
+id = "epic-domain-reference"
+initiative = "bilingual-docs"
+status = "BUILT"
+after = ""
+spec = "../initiative-bilingual-docs/epic-domain-reference/epic-domain-reference.md"
+board = "../initiative-bilingual-docs/epic-domain-reference/tickets.toml"
+
+[[stories]]
+id = "DOC-01"
+epic = "epic-domain-reference"
+status = "DONE"
+hitl = false
+board = "../initiative-bilingual-docs/epic-domain-reference/tickets.toml"
+
+[[stories]]
+id = "DOC-02"
+epic = "epic-domain-reference"
+status = "DEFERRED"
+hitl = true
+board = "../initiative-bilingual-docs/epic-domain-reference/tickets.toml"
+
+[[stories]]
+id = "DOC-03"
+epic = "epic-domain-reference"
+status = "DEFERRED"
+hitl = true
+board = "../initiative-bilingual-docs/epic-domain-reference/tickets.toml"
+
+[[stories]]
+id = "DOC-04"
+epic = "epic-domain-reference"
+status = "DEFERRED"
+hitl = true
+board = "../initiative-bilingual-docs/epic-domain-reference/tickets.toml"
+
+[[epics]]
+id = "epic-publication"
+initiative = "bilingual-docs"
+status = "DRAFT"
+after = ""
+spec = "../initiative-bilingual-docs/epic-publication/epic-publication.md"
+board = "../initiative-bilingual-docs/epic-publication/tickets.toml"
+
+[[stories]]
+id = "DOC-05"
+epic = "epic-publication"
+status = "DEFERRED"
+hitl = true
+board = "../initiative-bilingual-docs/epic-publication/tickets.toml"
+
+[[stories]]
+id = "DOC-06"
+epic = "epic-publication"
+status = "DEFERRED"
+hitl = true
+board = "../initiative-bilingual-docs/epic-publication/tickets.toml"
+
+[[stories]]
+id = "DOC-07"
+epic = "epic-publication"
+status = "DEFERRED"
+hitl = false
+board = "../initiative-bilingual-docs/epic-publication/tickets.toml"
+
+[[epics]]
+id = "epic-shift-demo-fixture"
+initiative = "demo-data"
+status = "DONE"
+after = ""
+spec = "../initiative-demo-data/epic-shift-demo-fixture/epic-shift-demo-fixture.md"
+board = "../initiative-demo-data/epic-shift-demo-fixture/tickets.toml"
+
+[[stories]]
+id = "DEMO-01"
+epic = "epic-shift-demo-fixture"
+status = "DONE"
+hitl = false
+board = "../initiative-demo-data/epic-shift-demo-fixture/tickets.toml"
+
+[[stories]]
+id = "DEMO-02"
+epic = "epic-shift-demo-fixture"
+status = "DONE"
+hitl = true
+after = "DEMO-01"
+board = "../initiative-demo-data/epic-shift-demo-fixture/tickets.toml"
+
+[[epics]]
+id = "epic-domain-hardening"
+initiative = "domain-hardening"
+status = "DONE"
+after = ""
+spec = "../initiative-domain-hardening/epic-domain-hardening/epic-domain-hardening.md"
+board = "../initiative-domain-hardening/epic-domain-hardening/tickets.toml"
+
+[[stories]]
+id = "HARDEN-01"
+epic = "epic-domain-hardening"
+status = "DONE"
+hitl = false
+after = ""
+board = "../initiative-domain-hardening/epic-domain-hardening/tickets.toml"
+
+[[stories]]
+id = "HARDEN-02"
+epic = "epic-domain-hardening"
+status = "DONE"
+hitl = false
+after = "HARDEN-01"
+board = "../initiative-domain-hardening/epic-domain-hardening/tickets.toml"
+
+[[stories]]
+id = "HARDEN-03"
+epic = "epic-domain-hardening"
+status = "DONE"
+hitl = false
+after = ""
+board = "../initiative-domain-hardening/epic-domain-hardening/tickets.toml"
+
+[[stories]]
+id = "HARDEN-04"
+epic = "epic-domain-hardening"
+status = "DONE"
+hitl = false
+after = "HARDEN-02"
+board = "../initiative-domain-hardening/epic-domain-hardening/tickets.toml"

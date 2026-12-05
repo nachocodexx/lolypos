@@ -1,0 +1,27 @@
+# Approved epic. One developer story per build session.
+
+[[stories]]
+id = "DEMO-01"
+title = "Generate eight-hour closed report in an existing demo store"
+status = "DONE"
+requirements = ["R1", "R2"]
+constraints = ["C1", "C2", "C3"]
+hitl = false
+after = ""
+done_when = "A local-only CLI accepts explicit store, worker and per-variant IDs, past start/date, duration, sale count, seed and payment mix; dry-run plans without writes; the actual run persists one closed shift, timestamped sales, matching processed stock events/balances and a snapshot in one Mongo transaction; invokes the existing report generator after commit; verifies an eight-hour duration, sale/payment totals and store ownership; writes a secret-free manifest and reports recoverable post-commit failures. Unit tests cover planning, guards and reconciliation."
+source = "initiative R7-R9 and C1-C8; user approved epic and requested developer start on 2026-11-27."
+build_note = "2026-11-27: Existing-store CLI now writes a closed historical shift, timestamped sales, processed inventory events, stock decrement and snapshot in a local MongoDB transaction; generates and verifies the app's report afterward. Five focused unit tests and a disposable lolypos_demo database smoke run passed (24 sales, 28,800 seconds, stock 100→76). Full pytest gate unavailable locally because the Poetry environment lacks pytest and package installation could not reach PyPI. DEMO-02 was later marked DONE by explicit user sign-off on 2026-11-28; authenticated Compose and phone-review evidence remain unrecorded."
+done_note = "2026-12-04: User explicitly marked DEMO-01 DONE."
+
+[[stories]]
+id = "DEMO-02"
+title = "Create one-store UX-22 catalog and shift demo setup"
+status = "DONE"
+requirements = ["R3", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21"]
+constraints = ["C1", "C2", "C3", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17"]
+hitl = true
+after = "DEMO-01"
+done_when = "One command selects or creates one local demo store and worker by ID or unambiguous stored name, reuses eligible catalog records and creates shortages through API, stocks both inventory types, generates deterministic past sales and verifies report/attribution. Fresh names use DEMO:{name} by default or a validated prefix/template; existing names remain unchanged. Environment credentials take precedence when set, otherwise explicit CLI credentials are used. Live sign-in uses the resolved worker username and verifies its UUID; failure leaves historical report with a partial-live result. seed_store.sh documents and forwards named parameters. Human phone review remains HITL."
+open_question = "[ASSUMPTION] Worker personal names are stored exactly as typed; the template covers newly generated store and catalog display names. Environment credential values take precedence over explicit CLI values when nonempty; worker username always comes from resolved staff identity."
+build_note = "2026-11-28: Added the UX-22 scenario, API-backed catalog/store/staff setup, mixed-stock historical fixture, uniform/exponential product selection, exact worker attribution, report verification, and existing/fresh examples in seed_store.sh. Twelve focused fixture tests and 84 API domain/bootstrap tests passed; Python compile and shell syntax passed. The 2026-11-28 naming follow-up added DEMO: defaults, safe custom formats, name-or-ID store/worker selection, explicit credential fallback, canonical worker sign-in, and documented named wrapper parameters. Eighteen focused fixture tests, Python compile, CLI help, and shell syntax passed. The Compose stack is available but owner/worker demo credentials are unset in this session, so authenticated smoke and HITL phone review remain open."
+review_note = "2026-11-28: User explicitly marked DEMO-02 DONE. Automated fixture tests passed; authenticated Compose smoke and separate phone-review evidence were not recorded with this sign-off. UX-22 remains open for a focused top-products report improvement."

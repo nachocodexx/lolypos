@@ -1,0 +1,77 @@
+# Story board for epic-catalog-access
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "UX-07"
+title = "Owner catalog access in shared navigation"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1", "C3"]
+hitl = true
+after = ""
+done_when = "The shared drawer shows an owner-only labeled Catálogo link to /owner/catalog. From each of the four owner catalog pages at 320, 360, and 390 px, owners can reach Catálogo, Escáner, Buscar productos, and Carrito through the same app-bar/drawer shell without a tour or browser history; workers do not see the owner link."
+review_finding = "2026-11-26: The later architecture review found no page-specific navigation difference between Marcas/Categorías and Productos/Variantes. Search and cart already use the shared app bar; Escáner is in the drawer; the owner catalog hub exists but has no normal drawer entry. The earlier page-only UX-07 finding is superseded by this shared-shell scope."
+review_note = "2026-11-26: User explicitly requested DONE. Code inspection still found no owner-only Catálogo drawer link; that acceptance criterion was not implemented or verified. Closure records user acceptance, and the missing link is retained in deferred work for a separate decision."
+target_files = ["lolypos-ui/src/components/AppNavigationDrawer.vue"]
+verification_checks = ["On all four owner catalog routes, open the drawer and activate Catálogo, Escáner, Buscar productos, and Carrito at 320/360/390 px.", "Confirm direct app-bar search/cart remain reachable and owner Catálogo is absent for workers.", "Check touch, keyboard, screen-reader names, and catalog-tour routes without changing existing destinations."]
+
+[[stories]]
+id = "UX-08"
+title = "Compact task headers"
+status = "DONE"
+requirements = ["R1", "R3"]
+constraints = ["C1", "C3", "C4"]
+hitl = true
+after = ""
+done_when = "Marcas and Categorías use the Productos/Variantes compact task-header hierarchy: rounded-[20px] primary-light card, p-4, text-lg title, and decorative icon/help text hidden at phone widths. At 320, 360, and 390 px, headings and controls fit and list/tree content begins above the fold; product/variant layouts remain usable."
+review_finding = "2026-11-26: Marcas and Categorías still render large icon-and-description header cards, unlike the completed product and variant catalog surfaces."
+review_note = "2026-11-26: User explicitly requested DONE after the compact headers were built. Phone/browser checks at 320/360/390 px were not separately recorded; closure reflects user acceptance rather than independent device evidence."
+target_files = ["lolypos-ui/src/pages/owner/catalog/brands.vue", "lolypos-ui/src/pages/owner/catalog/categories.vue"]
+verification_checks = ["Review both pages at 320/360/390 px and confirm title, first controls, and list/tree content remain visible without horizontal clipping.", "Review desktop help text, loading/empty states, and the completed product/variant headers for regressions.", "Confirm existing tour targets and create dialogs still work after header layout changes."]
+
+[[stories]]
+id = "UX-09"
+title = "Full-width search and labeled catalog controls"
+status = "DONE"
+requirements = ["R1", "R4"]
+constraints = ["C1", "C3", "C4"]
+hitl = true
+after = "UX-08"
+done_when = "On Marcas and Categorías, local search occupies its own full-width row and has an accessible name beyond placeholder text. A labeled 48 px Más trigger opens an Importar o exportar CSV item, which opens the existing CatalogCsvDialog with both Exportar and Importar actions. A visible 48 px primary Añadir marca/Añadir categoría control opens the existing create dialog. Existing search, CSV, CRUD, category tree, and catalog tours still work; product/variant controls do not regress."
+review_finding = "2026-11-26: Both pages place search beside icon-only CSV and plus buttons. Match the Productos/Variantes menu path rather than introducing separate CSV menu items or changing the shared CSV dialog. No filter or scanner control is required on these pages."
+review_note = "2026-11-26: User explicitly requested DONE after the search, menu, and create controls were built. Device, keyboard, screen-reader, CSV, and tour checks were not separately recorded; closure reflects user acceptance rather than independent interaction evidence."
+target_files = ["lolypos-ui/src/pages/owner/catalog/brands.vue", "lolypos-ui/src/pages/owner/catalog/categories.vue"]
+verification_checks = ["At 320/360/390 px, focus, type in, and clear each full-width search field; check accessible names and focus order.", "Open Más, choose Importar o exportar CSV, and reach both Exportar and Importar in the existing dialog on each page.", "Activate Añadir marca/Añadir categoría by touch and keyboard, create an entry, and run the catalog tours using the unchanged add-button IDs and updated copy.", "Regression-check brand/category CRUD and tree, plus product/variant header controls."]
+
+[[stories]]
+id = "UX-11"
+title = "Scanner failure states"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Permission denial and absent rear camera expose manual UPC entry."
+review_note = "2026-11-26: User explicitly requested DONE. Code paths for camera failure and manual entry exist, but separate permission-denial and no-rear-camera device evidence was not recorded; closure reflects user acceptance."
+
+[[stories]]
+id = "UX-12"
+title = "Readable font settings"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "Small and large settings remain readable on a phone."
+review_note = "2026-11-26: User explicitly requested DONE. Separate phone review evidence for the 14 px and 24 px settings was not recorded; closure reflects user acceptance."
+
+[[stories]]
+id = "UX-13"
+title = "Semantic profile access"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "Keyboard and screen reader can activate the profile control."
+review_note = "2026-11-26: User explicitly requested DONE. Separate keyboard and screen-reader review evidence was not recorded; closure reflects user acceptance."

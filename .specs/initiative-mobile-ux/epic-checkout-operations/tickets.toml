@@ -1,0 +1,102 @@
+# Story board for epic-checkout-operations
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "UX-15"
+title = "Verify working payment selector"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "All four methods switch correctly, cash/exact amount content matches, and review step works; no selector replacement."
+review_note = "2026-11-26: User explicitly requested DONE. Earlier user review confirmed the selector can switch payment methods; separate phone, keyboard, cash/exact-amount, and review-step evidence was not recorded with this closure. The four-button replacement remains closed."
+
+[[stories]]
+id = "UX-17"
+title = "Checkout button as action"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Visible button opens payment and disabled/loading state controls tapping."
+review_note = "2026-11-26: User tested the checkout button and explicitly marked UX-17 DONE. Source inspection confirms the visible button owns the action and its disabled/loading state; stale tour wording is tracked in deferred work."
+
+[[stories]]
+id = "UX-18"
+title = "Cart touch targets and stock-disabled +"
+status = "DONE"
+requirements = ["R1", "R3"]
+constraints = ["C2", "C3"]
+hitl = true
+after = ""
+done_when = "Quantity and remove controls remain easy to tap at phone widths. The existing cart-item stock message stays visible. Disable + whenever the displayed stock cannot cover one more item, including zero stock and shared-inventory packs/sibling variants; re-enable it when another item can be added. Keep - and remove usable. Verify the button state and touch targets on a phone."
+review_finding = "2026-11-26: User reported that cart + adds beyond stock, then clarified the requested action: keep the existing cart-item stock message and disable only the + button when no more stock is available. In shoppingcart.vue + is disabled only while processing an order; cart.ts already exposes wouldExceedStockAfterIncrement for this UI state. No new stock lookup or cart-store mutation rule is requested."
+build_note = "2026-11-26: The cart + button now uses wouldExceedStockAfterIncrement in its disabled state. Cart helper tests cover per-variant limits, zero stock, re-enabling after decrement, and shared packs/siblings. Focused and full Vitest suites, type-check, and build-only passed. Phone touch/state review remains HITL before user DONE sign-off."
+review_note = "2026-11-27: User tested the cart controls and stock-disabled + behavior, confirmed they work well, and explicitly marked UX-18 DONE."
+
+[[stories]]
+id = "UX-23"
+title = "Refresh cart stock on entry and request"
+status = "DONE"
+requirements = ["R4"]
+constraints = ["C2", "C4"]
+hitl = true
+after = "UX-18"
+done_when = "Cart entry and the labeled Actualizar existencias action recheck active-store stock without reloading the page or changing quantities. Product and variant scopes, shared siblings, failure/retry, and store-switch races are handled; phone layout and checkout validation are reviewed."
+source = "arch-spine.md; user requested implementation of the reviewed cart-only refresh proposal on 2026-11-26."
+build_note = "2026-11-26: The cart now rechecks stock on entry and active-store change, with a full-width Actualizar existencias button below the customer selector. A shared cart action handles loading, retry error, distinct inventory scopes, deduplication, and late responses. Focused cart tests (31), full UI tests (175), type-check, and build-only passed. Phone layout and restock timing remain HITL."
+review_note = "2026-11-27: User tested the cart stock refresh, confirmed it worked well, and explicitly marked UX-23 DONE."
+
+[[stories]]
+id = "UX-19"
+title = "Customer search choices"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Results are focusable, selectable, and readable on phone."
+review_note = "2026-11-26: User tested the customer search choices and explicitly marked UX-19 DONE."
+
+[[stories]]
+id = "UX-20"
+title = "Customer and expense dialog flow"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Back/close restores context without confusing stacked dialogs."
+review_note = "2026-11-26: User tested the customer and expense dialog flow and explicitly marked UX-20 DONE."
+
+[[stories]]
+id = "UX-21"
+title = "Staff form at phone width"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Name, credentials, validation and keyboard fit narrow screens."
+design_note = "2026-11-27: User requested a UX Designer proposal focused on the Agregar integrante dialog's icon and mobile layout, then authorized Developer implementation. See ux-21-staff-create-dialog-proposal.md."
+implementation_note = "2026-11-27: User requested Developer implementation of the focused Agregar integrante proposal. See story-ux-21-plan.md."
+build_note = "2026-11-27: Agregar integrante uses a compact icon/title header, full-width scrollable form, phone viewport-aware footer, inline validation, and accessible close/keyboard submission. The edit dialog and API payload are unchanged. UI tests (175), type-check, and build-only passed. Device/keyboard review remains HITL before user DONE sign-off."
+review_note = "2026-11-27: User explicitly marked UX-21 DONE after the focused Agregar integrante dialog build. Separate Android/iOS keyboard and 320/360/390 px evidence was not recorded with this closure."
+
+[[stories]]
+id = "UX-22"
+title = "Shift and report metrics"
+status = "DONE"
+requirements = ["R2", "R5"]
+constraints = ["C2", "C5"]
+hitl = true
+after = "DEMO-02"
+done_when = "In the shift report, show at most the owner's saved top-K distinct products (default 3, valid integer 1–20), summing variants by product and ranking by units with deterministic ties. Keep the full report and totals. Product rows with a resolved same-store product ID link accessibly to product analytics; old reports resolve IDs in one scoped batch or show a non-link row. Settings save/reload and invalid-value feedback work; Back restores the selected report. Amounts and labels remain readable at phone widths. Automated tests pass and phone/browser review remains HITL before user DONE sign-off."
+design_review = "2026-11-27: Source-level UX audit and phone checklist in ux-22-mobile-review.md. The parameterized API demo-data proposal is in ../../initiative-demo-data/arch-spine.md. Device review remains HITL."
+architecture = "2026-11-28: ux-22-top-products-architecture.md specifies additive product IDs, legacy report enrichment, owner profile setting, stable product grouping and route restoration."
+design = "2026-11-28: ux-22-top-products-design.md specifies compact linked rows, owner setting, states, accessibility, and 320/360/390 px HITL review."
+open_question = "[ASSUMPTION] Top K counts distinct products by units sold; the owner profile stores K as an integer 1–20. Product analytics is overall analytics, not limited to this shift."
+review_note = "2026-11-28: User marked DEMO-02 DONE and deferred UX-22 DONE until top-K and analytics navigation were built and reviewed. Final review made failed profile refresh detectable with cached settings and restored report selection beyond page one on browser Back or Refresh. UI Vitest 179, type-check, and production build passed. User explicitly marked UX-22 DONE on 2026-11-28. Separate phone, keyboard, and browser review evidence was not recorded with this sign-off."
+build_note = "2026-11-28: Added owner profile K setting (default 3; integer 1–20), complete variant-report product IDs with scoped legacy enrichment, distinct product ranking with exact revenue sums, accessible product analytics links, and report selection restoration. API domain/bootstrap 88 passed; UI Vitest 179 passed; UI type-check and build passed. Mongo-backed identity HTTP tests skipped in this session; 320/360/390 px and keyboard/browser checks remain HITL."

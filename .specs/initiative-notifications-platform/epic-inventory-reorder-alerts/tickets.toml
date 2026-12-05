@@ -1,0 +1,67 @@
+# Story board for epic-inventory-reorder-alerts
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "INV-01"
+title = "Durable alert episodes and reconciliation"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = false
+after = ""
+done_when = "Stock and threshold writes plus sweep keep one active episode per scope."
+review_note = "2026-12-01: User marked INV-01 DONE. No manual check required."
+
+[[stories]]
+id = "INV-02"
+title = "In-app inventory alert delivery"
+status = "BUILT"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = "INV-01"
+done_when = "Owner/manager inbox links to authorized product or variant inventory."
+
+[[stories]]
+id = "INV-03"
+title = "Inventory alert integration verification"
+status = "DONE"
+requirements = ["R4"]
+constraints = ["C1"]
+hitl = false
+after = "INV-01"
+done_when = "Sale, adjustment, restock, threshold, retries, shared scope, two stores/users and delayed delivery pass. UI and backend enforce reorder_point >= 1 when alerts are enabled for products and variants; reorder_point = 0 or null disables both low-stock and out-of-stock notices. Disabled and re-enabled threshold cases pass."
+review_note = "2026-11-30: INV-05 threshold policy implemented in StockLevel, alert projector, catalog/inventory APIs, and product/variant editors. Disposable Mongo checks cover adjustment, restock, sale events, threshold disable/re-enable, retry, product/variant scope, two stores and owner/manager recipient isolation; existing notification tests cover cutoff and late delivery. UI type check, 189 Vitest tests and build passed. Full catalog integration file has one unrelated existing search/category-path test failure in this test environment; focused changed-route tests passed. 2026-12-01: User marked INV-03 DONE; no manual check required."
+
+[[stories]]
+id = "INV-04"
+title = "Push and device verification"
+status = "BUILT"
+requirements = ["R3"]
+constraints = ["C1"]
+hitl = true
+after = "INV-02"
+done_when = "HTTPS installed PWA push respects opt-in and does not duplicate an episode."
+review_note = "2026-11-30: Retry bookkeeping now skips subscriptions that already accepted the same recipient delivery. API push policy tests, UI opt-in/service-worker tests, type check, full UI suite and build pass; generated sw.js imports push-sw.js. HTTPS installed-PWA Android/iOS checks remain HITL. Checked local deployment env has no VAPID values, no browser/device is attached, and Docker API access was denied in this session. User review is required before DONE."
+
+[[stories]]
+id = "INV-05"
+title = "Threshold and recipient policy decision"
+status = "DONE"
+requirements = ["R4"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "User confirms that enabled product/variant reorder alerts require reorder_point >= 1 in UI and backend; reorder_point = 0 or null disables low-stock and out-of-stock notices without a database migration; workers are eligible under NOTIF-14; and INV-06 sends one separate zero-stock escalation per episode. Implementation and verification of the threshold rule are tracked in INV-03."
+review_note = "2026-11-30: User confirmed all policy decisions and closed this decision story. Enabled alerts require reorder_point >= 1 on products and variants in UI and backend. A zero or null threshold disables both low-stock and out-of-stock notifications; no database migration is needed during development. Worker eligibility remains NOTIF-14. INV-06 implements one distinct zero-stage notice and second push per active episode. INV-03 verifies the UI/backend threshold behavior."
+
+[[stories]]
+id = "INV-06"
+title = "Distinct zero-stock escalation and second push"
+status = "BUILT"
+requirements = ["R5"]
+constraints = ["C1", "C3"]
+hitl = true
+after = "INV-04"
+done_when = "For enabled alerts with reorder_point >= 1, within one active inventory alert episode, a transition from low stock to zero creates exactly one separate critical inventory.out_of_stock notice and recipient delivery keyed by episode plus zero stage. Each subscribed eligible recipient gets one zero-stage push attempt with a distinct non-sensitive notification tag; repeated reconciliation, push retries, staying at zero, or returning to zero while still at/below the reorder point do not create another zero alert or reset seen/read state. If an enabled episode first opens at zero, only the zero-stage notice is sent. A zero or null threshold disables both low-stock and out-of-stock notices. Only restocking above the reorder point resolves an enabled episode and permits a later zero alert. Verify owner/manager recipients, two stores, direct-to-zero, retries, browser push opt-in/out and distinct device display before user DONE sign-off; worker delivery is tracked in NOTIF-14."
+review_note = "2026-11-30: BUILT. A low-to-zero transition now persists a separate critical zero notice and owner/manager recipient delivery in the same episode. Direct zero opens only zero stage; repeated reconciliation/re-entry to zero cannot requeue it. Zero-stage Web Push uses an encrypted opaque marker and distinct browser tag. Isolated Mongo integration, push encryption/retry, UI service-worker, full UI tests, type check and build passed. Installed Android/iOS/browser push display, opt-in/out and arrival timing still require HITL before DONE; INV-04 device verification remains BUILT. Worker delivery remains NOTIF-14."

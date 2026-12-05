@@ -1,0 +1,49 @@
+# DRAFT backend hardening sourced from confirmed .specs/domain-rules.md policies.
+
+[[stories]]
+id = "HARDEN-01"
+title = "Enforce global role and staff authority"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1", "C3"]
+hitl = false
+after = ""
+done_when = "UserProfile.role is the single authority for OWNER, MANAGER, or WORKER across all stores and routes; StoreUser.role cannot diverge or override it, including existing assignments. Only global OWNER creates stores, provisions staff, or sets/changes global roles. MANAGER may assign an existing user and activate/deactivate store access but cannot change that user's role. Direct API tests cover each role, multiple stores, attempted per-store overrides, existing divergent records, and authorized flows."
+review_note = "2026-12-02 Product Owner review: APPROVED against confirmed AUTH-03, AUTH-05, and AUTH-06. User-confirmed: UserProfile.role is the sole role authority; StoreUser.role cannot diverge; only OWNER creates stores, provisions staff, and changes global roles; MANAGER may assign/activate/deactivate existing membership only. Scope and acceptance checks cover multiple stores, existing divergent records, direct API attempts, and authorized flows. No unresolved domain-rule decisions. Consolidates deferred HARD-01, HARD-02, and HARD-06."
+build_note = "Local profile role and matching active membership gate local and Xolo store permissions. Owner-only staff operations and manager membership workflows verified. Global role and memberships update atomically, with a stale-membership rollback test. Passed 110 domain/startup, 16 store and authorization unit, and 107 targeted MongoDB checks. Two known identity settings expectations were deselected in targeted verification. See story-harden-01-plan.md."
+
+[[stories]]
+id = "HARDEN-02"
+title = "Enforce inactive-store access"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1", "C3"]
+hitl = false
+after = "HARDEN-01"
+done_when = "When StoreStatus is not ACTIVE, every operational write is rejected; current global OWNER can read the inactive store, while MANAGER and WORKER cannot access it. api/guards.py and related authorization/list paths enforce the same policy for direct API requests, including notification scope. Tests cover active/inactive stores, all three roles, writes, reads, and revoked access."
+review_note = "2026-12-02 Product Owner review: APPROVED against confirmed STORE-03 and initiative R2/C1/C3. Scope covers inactive-store operational write denial, read-only global-owner access, manager/worker access denial, and consistent store-list/notification scope behavior. Preserve the existing authorized owner reactivation lifecycle as a separate operation. HARDEN-01 is DONE and satisfies this dependency. No unresolved domain-rule decisions. See story-harden-02-plan.md."
+build_note = "Shared guards and authorization adapter enforce the inactive-store policy across API, list, and notification paths. Authorized owner reactivation uses the existing external grant. Passed 30 story checks and 313 checks in the broader run, with the known catalog category-path search failure. See story-harden-02-plan.md."
+
+[[stories]]
+id = "HARDEN-03"
+title = "Bind sale creation to caller and store shift"
+status = "DONE"
+requirements = ["R3"]
+constraints = ["C1", "C2", "C3"]
+hitl = false
+after = ""
+done_when = "CreateSaleUseCase accepts a sale only when the loaded open shift has shift.store_id == requested store_id and shift.user_profile_id == authenticated caller. Another user's shift, a shift from another store, or a closed shift fails before sale/payment/inventory writes; authorized same-shift checkout still works. Focused HTTP/domain tests prove each case."
+review_note = "2026-12-02 Product Owner review: APPROVED against confirmed POS-07 and initiative R3/C1-C3. Require the loaded open shift to match both requested store_id and authenticated user_profile_id before any sale, payment, or inventory write; preserve valid same-caller same-store checkout. No prerequisite or unresolved domain-rule decisions. See story-harden-03-plan.md."
+build_note = "Checkout validates the persisted shift's owner, store, and open status before any sale-related write. All 9 targeted unit and MongoDB HTTP tests passed, and Ruff passed on the four changed Python files. See story-harden-03-plan.md."
+
+[[stories]]
+id = "HARDEN-04"
+title = "Guard sale and receipt reads by store membership"
+status = "DONE"
+requirements = ["R4"]
+constraints = ["C1", "C3"]
+hitl = false
+after = "HARDEN-02"
+done_when = "Sale detail, shift-sale list, and receipt read routes load the sale/shift store on the server and require current active membership in that store for an OWNER, MANAGER, or WORKER. Any active worker assigned to the sale's store may read sales in that store, including a sale opened by another worker or from a closed shift. For an inactive store, only its current global OWNER member retains read-only access; MANAGER and WORKER requests are denied. Cross-store, revoked, and missing-resource requests disclose no protected body; authorized route paths and response shapes remain compatible. HTTP tests cover all three routes and roles."
+review_note = "2026-12-03 Product Owner review and user-approved decision: APPROVED against confirmed POS-09 and initiative R4/C1/C3; consolidates deferred HARD-05. Any active store member may read same-store sales, including worker sales from another worker or closed shift. Shift-sale lists must authorize using the persisted shift store and exclude legacy sales whose persisted store differs. The UI keeps its current/open-shift default for worker lists. An authorized notification is navigation context only: sale detail performs fresh authorization and does not require an active shift. No unresolved domain-rule decisions. See story-harden-04-plan.md."
+build_note = "Sale detail, receipt, and shift lists authorize the persisted store against current store membership and status. Shift lists query by shift and store. All 12 targeted unit and MongoDB HTTP tests passed, and Ruff passed on the six changed Python files. See story-harden-04-plan.md."

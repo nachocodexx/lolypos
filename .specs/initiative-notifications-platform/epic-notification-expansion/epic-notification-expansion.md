@@ -1,0 +1,37 @@
+# Notification catalog, preferences, and test sender
+
+Status: DRAFT. After: `epic-core-notifications`. Source: [notifications architecture spine](../arch-spine.md) and the 2026-11-29–30 user decisions for role audiences, sale/shift/security notices, a worker shift warning, profile-wide settings, storeless notices, actionable taps, and `send_notification.sh`. This epic can proceed alongside inventory alert acceptance after the core epic is accepted.
+
+## Requirements
+
+- **R1** (initiative R6): Define controlled types, including stable `test`, with Spanish icon/title/message templates, a verified system or user sender, N independent recipients, owner/manager and worker audiences, and an authorized action or useful detail fallback on every row. Publish each committed worker sale separately to eligible owners/managers, excluding owner self-sales. Sale returns and cancellations also target owners/managers; their automatic producers remain in `initiative-sales-history`. Store-access security notices go to owners only and are critical; any nonzero valid cash difference triggers a warning notice to owners/managers. English rendering follows in a later editorial pass.
+- **R2** (initiative R8; user policy revision 2026-12-01): Inbox starts ON for all eligible types and applies profile-wide to future delivery; noncritical Inbox can be disabled while Critical Inbox stays locked ON. A separate per-type Push setting defaults ON for Warning and Critical and OFF for Info, and can be changed for every type while Inbox is ON. Turning Inbox OFF stops both inbox and push delivery and disables the Push control. Keep old inbox history, app sound, and per-device push permission separate. NOTIF-09 built the Inbox preference; NOTIF-20 adds the Push preference.
+- **R3** (initiative R9): Warn the assigned worker 1–60 minutes before scheduled shift end (owner-configured, default 5), once per open shift, with owner/manager eligibility and an action to inspect the shift. Run the checker every 15 seconds.
+- **R4** (initiative R7): Provide a local `send_notification.sh` that targets one or more named users, a registered type, and validated parameters for a store-scoped or personal test notice. Accept an exact active local store name or ID; limit `--count` to 1–20 and `--interval-seconds` to 0–60.
+- **R5** (initiative R10): A notification may have no store but always has a verified sender and explicit recipient(s); only trusted system producers may publish storeless notices. Personal notices appear once in the signed-in user's bell/inbox regardless of the active store.
+
+## Constraints
+
+- **C1** (initiative C1–C2): Xolo identity and store authorization remain authoritative; each recipient has independent monotonic seen/read state.
+- **C2** (initiative C5/C7): A trusted publisher validates type, sender, template parameters, and typed destinations; it checks active membership for store notices and explicit recipients for personal notices. Retries preserve dedupe and attention state.
+- **C3** (initiative C7; user policy revision 2026-12-01): Inbox and Push are distinct profile-wide type preferences. Noncritical Inbox opt-out stops all future inbox and push delivery, badge, and sound; historic notices stay visible. Critical Inbox remains locked ON. Push for any severity requires Inbox ON, its type switch ON, and a separate opted-in device. Turning Inbox OFF disables that type's Push toggle in Settings.
+- **C4** (initiative C6): The test command is preview-first, local-only, explicit, bounded, idempotent, and cannot create an arbitrary public broadcast or external URL. Exact active local store names must resolve uniquely; `--count` is 1–20 and `--interval-seconds` is 0–60.
+- **C5** (initiative C8): Shift reminders use the store's scheduled end, a 1–60-minute lead time (default 5), and a 15-second checker, dedupe by shift/recipient, and publish only before both scheduled end and actual closure.
+- **C6** (initiative C9): Storeless deliveries and counts authorize by authenticated recipient and do not infer an all-user broadcast; only trusted system producers may publish them. Store-scoped user senders come from permissioned authenticated actions.
+- **C7** (initiative C4, user policy revision 2026-12-01): Info, Warning, and Critical types may queue push when the recipient enables Push for that type and has an eligible opted-in device. Push defaults OFF for Info and ON for Warning/Critical; Critical Inbox remains mandatory, while its Push setting remains user-controlled.
+
+## Boundaries
+
+- NOTIF-05 is DONE and settles the type and recipient matrix before build stories become APPROVED. The [architecture spine](../arch-spine.md) labels current stock/announcement support separately from proposed producers.
+- Managers are eligible for owner business notification types, including `sale.returned` and `sale.canceled`, except `security.store_access_changed`, which is critical and owner-only. Preference controls are profile-wide; the owner configures the store's shift reminder from 1–60 minutes, default 5, with a 15-second checker. `shift.closing_soon` stays a warning and may be switched off by type. Critical types remain mandatory in the inbox.
+- A personal notice has no store but names its recipients; only a trusted system producer may publish it. This is not an all-user broadcast. Xolo sign-in feeds, public arbitrary-message endpoints, and user-origin storeless sends are outside this epic.
+- The distinct zero-stock stage and second push are tracked in [INV-06](../epic-inventory-reorder-alerts/tickets.toml); do not change the one-active-episode rule here. Only restocking above the reorder point permits a new zero-stage alert. Cash-difference production is tracked in NOTIF-22; report-ready production remains a separate draft.
+- Owner eligibility does not override the owner's own noncritical per-type opt-out; critical store-access notices cannot be disabled. Revoked users receive no store-scoped security notice. A test send to explicitly named users does not imply an all-store broadcast.
+- NOTIF-07 creates and previews marked test notices. Cleanup is deferred in [NOTIF-23](../../backlog/deferred-work.md#notifications).
+
+## Done when
+
+- The accepted catalog defines role audience, actor, recipient selection, template, icon, importance, dedupe source, and authorized destination/detail fallback for every built type.
+- Owner/manager sale, shift, and cash-difference notices; owner-only critical store-access notices; worker stock, price, announcement, and update notices; profile-wide preferences; personal notices with deduplicated device push; and the N-minute worker reminder pass scoped HTTP/domain tests and relevant phone/browser checks.
+- `send_notification.sh` previews without writing, then creates one store or personal notice for N explicitly named eligible users on `--execute`; reruns do not duplicate or reset state, and `--send-push` explicitly requests push for any type while still respecting the recipient's per-type Push switch and device opt-in. For `system.announcement`, CLI `--param message=...` maps to the registry's `approved_message` and the selected store supplies `store_name`. The full command follows NOTIF-20 and includes personal notices, preferences, detail links, and push.
+- Every built row opens useful information or an authorized action, including when a target was removed. The user marks each story DONE after review.

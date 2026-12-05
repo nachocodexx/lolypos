@@ -1,0 +1,14 @@
+**/__pycache__/
+**/.pytest_cache/
+**/node_modules/
+**/.gradle/
+**/dist/
+**/build/
+site/
+.env
+deploy/env/*.env
+!deploy/env/*.env.example
+*.log
+deploy/*.bundle
+
+.factory/

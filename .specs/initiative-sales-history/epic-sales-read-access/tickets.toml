@@ -1,0 +1,13 @@
+# Story 1 for initiative-sales-history. Search, detail UI, and adjustment stories await further slicing.
+
+[[stories]]
+id = "SALES-01"
+title = "Guard existing sale, receipt, and shift-sale read routes"
+status = "DONE"
+requirements = ["R1", "R2", "R3"]
+constraints = ["C1", "C2", "C3"]
+hitl = false
+after = ""
+done_when = "GET /sales/{sale_id}, GET /sales/{sale_id}/receipt, and GET /sales/shift/{shift_id} authorize against the server-loaded sale or shift store before returning data. Any active OWNER, MANAGER, or WORKER assigned to that store may read all sales there, including another worker's sale or a closed shift. Cross-store IDs, revoked memberships, and missing IDs disclose no sale/receipt/list body; inactive stores follow STORE-03 (only their owner retains read access). Authorized route paths and response shapes remain compatible. HTTP integration tests cover all three routes and roles, including direct access to a same-store sale linked from an authorized notification, and relevant existing checkout receipt and void tests still pass. The future sales UI defaults the worker list to current/open-shift sales without treating that default as a backend access rule."
+review_note = "2026-11-30: User explicitly approved this as Story 1. Reconciled 2026-12-02 per user-confirmed POS-09: backend reads require active membership in the sale's store for every role, including workers reading another worker's sale or a closed shift. The UI list defaults workers to their current/open shift; a fresh authorized notification link can open same-store sale detail. Existing read routes currently depend on get_current_user only, while POST /sales/{sale_id}/void uses require_sale_access. No application source was edited during planning."
+build_note = "The existing HARDEN-04 guards satisfy the sale-read contract. Added an HTTP regression for sale access using a completed-sale notice reference before and after revoking the recipient's store membership. All 13 sale authorization tests and 8 selected receipt and void cases passed against disposable MongoDB. Ruff passed on the changed test file. See story-sales-01-plan.md."

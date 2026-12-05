@@ -1,0 +1,68 @@
+# Story board for epic-product-creation
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "UX-01"
+title = "Staged product creation"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C2"]
+hitl = false
+after = ""
+done_when = "Confirm each saved stage advances only after API success."
+review_note = "User confirmed the product-creation verification checks passed. iOS and Android keyboard checks remain under UX-06."
+
+[[stories]]
+id = "UX-02"
+title = "One variant form at a time"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C2"]
+hitl = false
+after = ""
+done_when = "After save, no saved-variant list or second form appears; add another and finish remain available, with activation offered when appropriate."
+review_note = "User accepted the current one-form flow and completion choices, including Activate now when the staged product flow requires it."
+
+[[stories]]
+id = "UX-03"
+title = "Numeric size input"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "Decimal keyboard and positive-size validation work on a phone."
+review_note = "User explicitly signed off on the complete product-creation flow. Device-specific evidence was not separately recorded."
+
+[[stories]]
+id = "UX-04"
+title = "Compact SKU field"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C2"]
+hitl = false
+after = ""
+done_when = "Generated SKU remains visible without repeated hint text."
+review_note = "User explicitly signed off on the complete product-creation flow."
+
+[[stories]]
+id = "UX-05"
+title = "Narrow variant field layout"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "SKU/UPC and cost/price remain readable at 320, 360, 390 px."
+review_note = "User explicitly signed off on the complete product-creation flow. Device-specific evidence was not separately recorded."
+
+[[stories]]
+id = "UX-06"
+title = "Product footer with keyboard"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "First and last fields, Back, and primary action remain reachable on iOS and Android."
+review_note = "User explicitly requested DONE for UX-06; prior iOS/Android verification had not been recorded. Closure reflects user acceptance, not independent device evidence."

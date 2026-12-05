@@ -1,0 +1,199 @@
+name: ${LOLYPOS_COMPOSE_PROJECT_NAME:-lolypos}
+
+services:
+  xolo-db:
+    image: mongo:${XOLO_MONGO_IMAGE_TAG:-8-noble}
+    restart: unless-stopped
+    env_file: ${XOLO_MONGO_ENV_FILE:-./deploy/env/xolo-mongo.env}
+    command: ["mongod", "--replSet", "xolo-rs", "--bind_ip_all"]
+    volumes:
+      - xolo-mongodb-data:/data/db
+    networks: [xolo-net]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    
+
+  xolo-db-init:
+    image: mongo:${XOLO_MONGO_IMAGE_TAG:-8-noble}
+    restart: "no"
+    depends_on:
+      xolo-db:
+        condition: service_healthy
+    networks: [xolo-net]
+    command:
+      - sh
+      - -ec
+      - |
+        mongosh --host xolo-db:27017 --quiet --eval '
+          try { rs.status() }
+          catch (error) { rs.initiate({_id: "xolo-rs", members: [{_id: 0, host: "xolo-db:27017"}]}) }
+          while (!db.hello().isWritablePrimary) { sleep(500) }
+        '
+
+  xolo-cache:
+    image: redis:${XOLO_REDIS_IMAGE_TAG:-7.0.11-alpine}
+    restart: unless-stopped
+    volumes:
+      - xolo-redis-data:/data
+    networks: [xolo-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  xolo:
+    image: ${XOLO_IMAGE:-nachocode/xolo:api-0.1.0a8}
+    restart: unless-stopped
+    env_file: ${XOLO_APP_ENV_FILE:-./deploy/env/xolo.env}
+    command: uvicorn xoloapi.server:app --host 0.0.0.0 --port 10000 --proxy-headers --forwarded-allow-ips=*
+    volumes:
+      - xolo-data:/xolo
+      - xolo-logs:/app/log
+    ports:
+      - "127.0.0.1:${XOLO_API_LOCAL_PORT:-10001}:10000"
+    networks: [lolypos-net, xolo-net]
+    depends_on:
+      xolo-db:
+        condition: service_healthy
+      xolo-db-init:
+        condition: service_completed_successfully
+      xolo-cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:10000/openapi.json')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  # Xolo's admin UI (Platform Admin only); the browser calls the API at
+  # XOLO_UI_API_BASE, so its origin must be in XOLO_CORS_ALLOW_ORIGINS.
+  xolo-ui:
+    image: ${XOLO_UI_IMAGE:-nachocode/xolo:ui-0.1.0a8}
+    restart: unless-stopped
+    environment:
+      NUXT_PUBLIC_API_BASE: ${XOLO_UI_API_BASE:-http://localhost:10001/api/v4}
+      NUXT_PUBLIC_VERSION: ${XOLO_VERSION:-0.1.0a8}
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${XOLO_UI_PUBLIC_PORT:-3002}:3000"
+    depends_on:
+      xolo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [lolypos-net]
+
+  lolypos-db:
+    image: mongo:${LOLYPOS_MONGO_IMAGE_TAG:-8-noble}
+    restart: unless-stopped
+    env_file: ${LOLYPOS_MONGO_ENV_FILE:-./deploy/env/lolypos-mongo.env}
+    command: ["mongod", "--replSet", "lolypos-rs", "--bind_ip_all"]
+    volumes:
+      - lolypos-mongodb-data:/data/db
+    networks: [lolypos-net]
+    ports:
+      - 27017:27017
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  lolypos-db-init:
+    image: mongo:${LOLYPOS_MONGO_IMAGE_TAG:-8-noble}
+    restart: "no"
+    depends_on:
+      lolypos-db:
+        condition: service_healthy
+    networks: [lolypos-net]
+    command:
+      - sh
+      - -ec
+      - |
+        mongosh --host lolypos-db:27017 --quiet --eval '
+          try { rs.status() }
+          catch (error) { rs.initiate({_id: "lolypos-rs", members: [{_id: 0, host: "lolypos-db:27017"}]}) }
+          while (!db.hello().isWritablePrimary) { sleep(500) }
+        '
+
+  lolypos:
+    image: ${LOLYPOS_IMAGE:-lolypos-api:local}
+    build:
+      context: ./lolypos
+    restart: unless-stopped
+    # Supplies LOLYPOS_VAPID_PRIVATE_KEY and LOLYPOS_VAPID_SUBJECT when push is enabled.
+    env_file:
+      - ${LOLYPOS_APP_ENV_FILE:-./deploy/env/lolypos.env}
+    ports:
+      - "${LOLYPOS_API_BIND:-127.0.0.1:20000}:20000"
+    volumes:
+      - lolypos-data:/lolypos
+      - lolypos-logs:/app/log
+    networks: [lolypos-net]
+    depends_on:
+      lolypos-db:
+        condition: service_healthy
+      lolypos-db-init:
+        condition: service_completed_successfully
+      xolo:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os
+          import urllib.request
+
+          from lolypos.contexts.notification.infrastructure.push import vapid_keys
+
+          with urllib.request.urlopen("http://localhost:20000/openapi.json", timeout=3):
+              pass
+          if os.environ.get("LOLYPOS_VAPID_PRIVATE_KEY", "").strip() and vapid_keys() is None:
+              raise SystemExit("Web Push requires LOLYPOS_VAPID_SUBJECT when a VAPID private key is set.")
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  lolypos-ui:
+    image: ${LOLYPOS_UI_IMAGE:-lolypos-ui:local}
+    build:
+      context: ./lolypos-ui
+    restart: unless-stopped
+    ports:
+      - "${LOLYPOS_UI_BIND:-8080}:80"
+    networks: [lolypos-net]
+    depends_on:
+      lolypos:
+        condition: service_healthy
+
+volumes:
+  xolo-mongodb-data:
+    name: ${XOLO_MONGO_VOLUME_NAME:-lolypos-xolo-mongodb-data}
+  xolo-redis-data:
+    name: ${XOLO_REDIS_VOLUME_NAME:-lolypos-xolo-redis-data}
+  xolo-data:
+    name: ${XOLO_DATA_VOLUME_NAME:-lolypos-xolo-data}
+  xolo-logs:
+    name: ${XOLO_LOG_VOLUME_NAME:-lolypos-xolo-logs}
+  lolypos-mongodb-data:
+    name: ${LOLYPOS_MONGO_VOLUME_NAME:-lolypos-mongodb-data}
+  lolypos-data:
+    name: ${LOLYPOS_DATA_VOLUME_NAME:-lolypos-data}
+  lolypos-logs:
+    name: ${LOLYPOS_LOG_VOLUME_NAME:-lolypos-logs}
+
+networks:
+  lolypos-net:
+    name: ${LOLYPOS_NETWORK_NAME:-lolypos-net}
+  xolo-net:
+    name: ${XOLO_NETWORK_NAME:-xolo-net}

@@ -1,0 +1,45 @@
+[project]
+site_name = "LolyPos Documentation"
+site_description = "Architecture, API, UI, and deployment documentation for LolyPos"
+site_author = "Ignacio Castillo"
+docs_dir = "docs"
+site_dir = "site"
+
+nav = [
+  { "Overview" = "index.md" },
+  { "Modelos de dominio (ES)" = "es/domain/reference.md" },
+  { "Domain models (EN)" = "en/domain/reference.md" },
+  { "Architecture" = [
+    { "Overview" = "architecture/overview.md" },
+    { "DDD in LolyPos" = "architecture/ddd.md" },
+  ] },
+  { "Domain" = [
+    { "Value Objects" = "domain/value-objects.md" },
+    { "Aggregates" = "domain/aggregates.md" },
+  ] },
+  { "Models" = [
+    { "Reference" = "models/reference.md" },
+  ] },
+  { "API" = [
+    { "Reference" = "api/reference.md" },
+  ] },
+  { "Frontend" = [
+    { "Overview" = "frontend/overview.md" },
+  ] },
+  { "Deployment" = [
+    { "Local Development" = "deployment/local.md" },
+    { "Configuration and Logging" = "deployment/configuration.md" },
+    { "Docker and Compose" = "deployment/docker.md" },
+    { "Repository Migration" = "deployment/repository-migration.md" },
+    { "Xolo Upgrade" = "deployment/xolo-upgrade.md" },
+  ] },
+]
+
+[project.theme]
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+]

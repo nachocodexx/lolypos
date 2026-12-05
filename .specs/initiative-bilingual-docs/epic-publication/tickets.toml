@@ -1,0 +1,32 @@
+# Story board for epic-publication
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "DOC-05"
+title = "Bilingual publication architecture decision"
+status = "DEFERRED"
+requirements = ["R1"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Select default language and one-versus-two build approach with correct lang metadata."
+
+[[stories]]
+id = "DOC-06"
+title = "Language navigation and link verification"
+status = "DEFERRED"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = true
+after = "DOC-05"
+done_when = "Spanish/English routes, selector, source links and cross-language links work after build."
+
+[[stories]]
+id = "DOC-07"
+title = "Coverage and dual-build CI gate"
+status = "DEFERRED"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = false
+after = "DOC-05"
+done_when = "New public attributes fail coverage and both language builds and link checks pass CI."

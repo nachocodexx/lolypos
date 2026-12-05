@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lolypos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install poetry==2.1.1
+      - run: poetry install --extras rich --with dev
+      - run: poetry run pytest tests/domain tests/test_env_bootstrap.py -o addopts=''
+
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lolypos-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.2
+          run_install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run type-check
+      - run: pnpm exec vitest run
+      - run: pnpm run build-only
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./deploy.sh config --quiet
+      - run: ./deploy.sh build
+
+  domain-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 deploy/generate-domain-reference.py --check

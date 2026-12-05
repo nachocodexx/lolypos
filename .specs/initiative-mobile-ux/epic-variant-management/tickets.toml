@@ -1,0 +1,24 @@
+# Story board for epic-variant-management
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "UX-10"
+title = "Variant details editor with keyboard"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = true
+after = ""
+done_when = "First/last fields, Save, Cancel, and UPC scan work with iOS and Android keyboards."
+review_note = "2026-11-26: User explicitly requested DONE. Separate iOS and Android keyboard, Save/Cancel, and UPC-scan review evidence was not recorded; closure reflects user acceptance."
+
+[[stories]]
+id = "UX-16"
+title = "Variant management hierarchy"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C2"]
+hitl = true
+after = ""
+done_when = "Inventory, edit, analytics, status, and shared-stock links work in phone review."
+review_note = "2026-11-26: User explicitly requested DONE. The variant page exposes the management links in code, but separate phone review of inventory, editing, analytics, status, and shared-stock routing was not recorded; closure reflects user acceptance."

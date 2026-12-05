@@ -1,0 +1,59 @@
+# Story board for epic-core-notifications
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "NOTIF-01"
+title = "Persist recipient-scoped notification model"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1"]
+hitl = false
+after = ""
+done_when = "Model and store-scoped API preserve independent seen/read and dedupe."
+review_note = "2026-11-29: User explicitly confirmed NOTIF-01 DONE. Separate backend integration evidence remains tracked under NOTIF-04."
+
+[[stories]]
+id = "NOTIF-02"
+title = "Bell and inbox flow"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1"]
+hitl = true
+after = "NOTIF-01"
+done_when = "Counts, cutoff, pagination, store switch, unknown type and destination fallback work."
+review_note = "2026-11-29: User confirmed the bell click navigates to /notifications and explicitly confirmed NOTIF-02 DONE. The requested red arrival badge, animation, and sound are separate follow-up scope in NOTIF-06; the user did not provide separate results for every inbox edge case."
+
+[[stories]]
+id = "NOTIF-03"
+title = "Optional browser push"
+status = "DONE"
+requirements = ["R3"]
+constraints = ["C2"]
+hitl = true
+after = "NOTIF-02"
+done_when = "Opt-in/out, subscription, worker click and unavailable-push fallback work on HTTPS devices."
+review_note = "2026-11-29: User explicitly confirmed NOTIF-03 DONE. Separate HTTPS desktop, Android, and iOS delivery evidence was not specified with this sign-off. Foreground arrival cues are follow-up scope in NOTIF-06."
+
+[[stories]]
+id = "NOTIF-04"
+title = "Core backend integration verification"
+status = "DONE"
+requirements = ["R4"]
+constraints = ["C1"]
+hitl = false
+after = "NOTIF-01"
+done_when = "Two users/stores, authorization, cutoffs, late arrivals, and deleted destination pass integration tests."
+build_note = "2026-11-29: Added four HTTP tests using persisted MongoDB notifications and recipient records. They cover two users/stores, access denial on every notification action, seen/read cutoffs and late arrivals, repeat bulk actions, and a deleted product destination. Focused tests passed 4/4 against an isolated disposable MongoDB container; domain/bootstrap tests passed 98/98. No production API or UI behavior changed."
+review_note = "2026-11-30: User marked NOTIF-04 DONE."
+
+[[stories]]
+id = "NOTIF-06"
+title = "Foreground notification arrival cues"
+status = "DONE"
+requirements = ["R5"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-02"
+done_when = "A compact red unseen-count badge (1–99+) remains on the bell until the active store's notices are seen; its count is announced accessibly. On a newly detected notice for the active store, the foreground bell animates once for 300–500 ms and one short, low-volume chime plays per batch. App sound is enabled by default but starts only after browser-permitted user interaction; a clearly labeled per-device mute control and preview are available in Settings. Motion respects reduced-motion. Initial load, reload, store switch, polling retries, and duplicate push/count updates do not replay cues. Background push remains under browser/OS control. Verify arrival, dedupe, visibility, sound/mute, keyboard/screen reader, reduced motion, phone widths, desktop, Android, and iOS manually before user sign-off."
+build_note = "2026-11-30: Red 1–99+ bell badge; foreground count increases cue a 420 ms reduced-motion-aware animation, accessible announcement, and soft Web Audio chime after browser-permitted interaction. Device-local sound switch and preview are separate from Web Push. Service-worker messages and window focus refresh the count; 60-second polling remains fallback. Stale count responses are ignored after newer requests or store switches. UI suite 189/189, type check, production build, and targeted new-file ESLint passed. Arrival timing and desktop/Android/iOS, phone-width, keyboard, screen reader, reduced-motion, and sound behavior still need HITL review."
+review_note = "2026-11-29: User explicitly agreed to the red arrival cue, brief animation, and soft default sound. At decision time the badge was amber and counts refresh every 60 seconds. The implemented design uses one red numeric bubble. The build documents push-to-window and focus refresh plus 60-second polling fallback; measured device arrival latency was not provided with sign-off. A stronger near-immediate guarantee without push is a separate transport decision. 2026-11-30: Storeless personal notices are newly required and are tracked in NOTIF-18/19; NOTIF-19 will extend the active-store cue to the combined count. 2026-11-30: User marked NOTIF-06 DONE and accepted the one red count bubble. No separate itemized device or measured-latency results were supplied with sign-off."

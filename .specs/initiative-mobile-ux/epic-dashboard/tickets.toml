@@ -1,0 +1,15 @@
+# Story board for epic-dashboard
+# Source detail is retained in the linked original backlog/proposal from the epic spec.
+
+[[stories]]
+id = "UX-14"
+title = "Customizable owner dashboard"
+status = "DONE"
+requirements = ["R1", "R2", "R3"]
+constraints = ["C1", "C2"]
+hitl = true
+after = ""
+done_when = "Compact management grid is the default, followed by truthful operation, financial, period, and top-variant sections. Three-dot menu opens a full-screen layout editor with show/hide, touch drag, and accessible move controls. Owner profile persists order and visibility across devices; Cancel/failure preserves the old layout. Grid and scan action remain usable while metrics load. Automated checks pass; 320/360/390 px, Android/iOS drag, keyboard, and browser review remain HITL before user DONE sign-off."
+approval_note = "2026-11-29: User explicitly approved the UX-14 dashboard proposal and requested Developer implementation. The fixed management grid and per-owner layout assumptions in arch-spine.md are accepted for this build."
+build_note = "2026-11-29: Compact management grid is the only owner dashboard mode; operation, financial, rolling-period, and top-variant sections render in saved DOM order. Three-dot menu opens a full-screen editor with switches, touch/mouse drag, and accessible move actions. Layout PATCH persists on the owner profile; old profiles default safely and failed saves preserve the previous layout. API domain/bootstrap 98 passed; identity HTTP 4 passed and 13 skipped without MongoDB; UI Vitest 184 passed, type-check, production build, and targeted ESLint passed. Android/iOS drag, 320/360/390 px, keyboard, browser Back, and cross-device review remain HITL before user DONE sign-off."
+review_note = "2026-11-29: User stated they tested UX-14 and explicitly requested DONE. The user did not specify device widths, Android/iOS drag, keyboard, browser Back, or cross-device results separately; this closure does not claim independent evidence for those checks."

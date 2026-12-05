@@ -1,0 +1,228 @@
+# DRAFT notification expansion. The architecture proposal and recipient decisions live in ../arch-spine.md.
+
+[[stories]]
+id = "NOTIF-05"
+title = "Decide notification catalog, audiences, and defaults"
+status = "DONE"
+requirements = ["R1", "R2", "R3", "R5"]
+constraints = ["C1", "C2", "C3", "C5", "C6", "C7"]
+hitl = true
+after = ""
+done_when = "The user-reviewed catalog records each accepted type's stable key, icon, severity, Spanish title/body and parameters, source event, verified sender, explicit recipients, optional store scope, dedupe key, authorized action/detail fallback, and push policy. The accepted sale.returned and sale.canceled catalog rows use the requested Spanish text, warning icons, store Owner and Manager audience, and future authorized sale-detail action with in-app notice detail fallback; their automatic source events and dedupe rules are deferred to initiative-sales-history. Owners/managers receive other business types except the owner-only critical store-access security event; workers receive the selected test/announcement/stock/price/update/own-shift-warning subset. All eligible preferences start on profile-wide; critical types cannot be disabled; info is inbox-only and warning/critical push requires device opt-in. Every committed worker sale notifies each eligible owner/manager individually; owner self-sales are excluded. The owner sets shift-warning N from 1 to 60 minutes, default 5, and a checker runs every 15 seconds, sending only before scheduled end and actual closure. A zero-stock episode emits only one zero-stage escalation until stock rises above the reorder point; a valid nonzero cash difference triggers a notice. Only trusted system producers send storeless notices. The confirmed reorder_point=0 policy is tracked in DONE story INV-05. The local test script accepts exact active local store names and bounds --count to 1–20 and --interval-seconds to 0–60. Spanish text is stored now; English rendering is deferred to a later editorial pass."
+review_note = "2026-11-30: User confirmed the complete catalog and closed this decision story. Managers receive sale.returned and sale.canceled as well as sale.completed; store-access security remains owner-only. English rendering is deferred to a later editorial pass. The local test script accepts exact active local store names and uses --count 1–20 and --interval-seconds 0–60. The owner-configured shift reminder is 1–60 minutes (default 5) with a 15-second checker and no delivery after scheduled end or actual closure. Automatic return/cancellation producers remain in initiative-sales-history; this decision story does not build them."
+policy_note = "2026-12-01: The user superseded this story's historical Info inbox-only push decision. Inbox now defaults ON for all types (Critical locked ON); per-type Push defaults ON for Warning/Critical and OFF for Info but may be toggled for any type. NOTIF-20 owns the unbuilt push preference extension."
+
+[[stories]]
+id = "NOTIF-08"
+title = "Trusted typed publisher and recipient registry"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C6", "C7"]
+hitl = false
+after = "NOTIF-05"
+done_when = "A trusted server writer validates an approved type, versioned parameters, source event, optional store, and required verified sender; store-scoped user senders are derived from authenticated identity, while storeless notices accept trusted system producers only. It resolves N active eligible members for store notices or explicit recipients for personal notices, writes independent recipient records, and preserves seen/read/push state on retry. Stable test is registered. Info notices never queue push; warning/critical may queue only for opted-in devices. Unknown type, inactive member, spoofed sender, user-origin storeless notice, unsafe destination, implicit all-user broadcast, and cross-store recipient are rejected. Existing inventory episodes and API continue to work; historical notices without provable sender display a safe unavailable-origin label. Focused persistence and authorization tests pass."
+review_note = "2026-12-01: User marked NOTIF-08 DONE after the BUILT implementation and passing domain/bootstrap (110) and connected MongoDB notification/inventory (27) tests. No manual check required."
+policy_note = "2026-12-01: The historical Info-never-push acceptance describes the current code, not the revised policy. NOTIF-20 will make Info push eligible when its type Push switch and device opt-in are ON. This DONE build is not retroactively claimed to implement that change."
+
+[[stories]]
+id = "NOTIF-18"
+title = "Personal notification feed and scoped attention API"
+status = "DONE"
+requirements = ["R5"]
+constraints = ["C1", "C2", "C6"]
+hitl = false
+after = "NOTIF-08"
+done_when = "Notification and recipient records accept an optional store and required verified sender/explicit recipients; storeless publication requires a trusted system producer. Authenticated /notifications/me list/count/seen-all/read-all/individual-read/detail routes combine only the selected authorized active store plus the signed-in user's personal notices, or personal only with no store. Counts identify total, active-store, and personal unseen/unread; each personal item appears once. Server cutoffs preserve late arrivals; store switching, no active store, revoked store access, deleted target, two users/stores, and forged recipient IDs pass HTTP integration tests. Existing store-scoped routes remain compatible."
+review_note = "2026-12-01: User approved NOTIF-18 as written after the plain-English story review, then explicitly marked it DONE after the BUILT walkthrough and passing tests. NOTIF-08 is DONE; no manual device check was required."
+build_note = "2026-12-01: BUILT. Six authenticated /notifications/me routes combine explicit personal and one authorized active store scope. Two-user/two-store, cutoff, revocation, forged-ID, deleted-target, old-route and inventory checks passed: 110 domain/bootstrap and 31 connected MongoDB tests. See story-notif-18-plan.md. User marks DONE after review."
+
+[[stories]]
+id = "NOTIF-10"
+title = "Actionable notification detail and route fallback"
+status = "DONE"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C6"]
+hitl = true
+after = "NOTIF-18"
+done_when = "Every supported existing store inbox row opens an authorized typed destination or an in-app detail view showing full content, verified sender (or safe legacy fallback), optional store, time, and a clear action when available. Personal notice detail links work directly without an active store; NOTIF-19 later renders personal rows in the combined inbox and checks their row actions. Test and announcement notices open detail; stock and price notices open an authorized inventory/product view when available. Missing, deleted, or access-revoked targets fall back to detail without a broken route, personal-scope leak, or cross-store leak. Keyboard, screen reader, 320/360/390 px, and browser Back checks pass."
+review_note = "2026-12-01: User approved the reviewed scope split. NOTIF-10 builds authorized detail links and safe fallbacks for direct personal notices and updates existing store inbox row actions. NOTIF-19 adds personal rows to the combined inbox and verifies their row actions."
+build_note = "2026-12-01: BUILT. Existing store rows recheck recipient-authorized detail before opening typed product/variant routes or fallback detail; direct personal detail works without a store. UI 199 tests, type-check, build, focused ESLint, 110 Python domain/bootstrap tests, and 31 connected MongoDB notification/inventory tests passed. Phone-width, keyboard, screen-reader, and browser Back HITL remain; see story-notif-10-plan.md."
+done_note = "2026-12-01: User explicitly marked NOTIF-10 satisfied for sequencing so NOTIF-19 can be built. The automated build evidence is recorded above; phone-width, keyboard, screen-reader, and browser Back HITL checks were not reported as completed."
+
+[[stories]]
+id = "NOTIF-19"
+title = "Combined personal and active-store bell/inbox"
+status = "DONE"
+requirements = ["R5"]
+constraints = ["C1", "C6"]
+hitl = true
+after = ["NOTIF-18", "NOTIF-10"]
+done_when = "Bell and inbox show personal notices labeled General together with only the active store's notices, sorted by delivery time; badge/cue uses their deduplicated total and personal count persists across store changes. With no active store, personal notices remain accessible. Opening the inbox marks only that combined server-cutoff view seen; each row opens authorized detail/action and no other store leaks. NOTIF-06 arrival cue handles personal count changes once. Phone widths, keyboard, screen reader, and browser Back checks pass."
+review_note = "2026-12-01: User approved NOTIF-19 after review. Confirmed scope split with NOTIF-10: NOTIF-10 builds direct personal detail links and safe fallbacks; NOTIF-19 renders personal rows in the combined inbox and verifies their row actions. NOTIF-18 and NOTIF-10 are DONE; this story can be built."
+build_note = "2026-12-01: BUILT. The UI uses recipient-authorized combined personal plus selected-store list/count/attention routes, labels rows by scope, preserves personal attention across store changes, and reuses NOTIF-10 safe row navigation. UI 206 tests, type-check, build, focused ESLint, 110 Python domain/bootstrap tests, and 31 connected MongoDB notification/inventory tests passed. Phone-width, keyboard, screen-reader, browser Back, and live arrival HITL remain; see story-notif-19-plan.md."
+done_note = "2026-12-01: User explicitly marked NOTIF-19 DONE for NOTIF-09 build sequencing. Manual phone-width, keyboard, screen-reader, browser Back, and live personal-arrival checks are deferred until NOTIF-07 send_notification.sh is built; no manual result is claimed here."
+
+[[stories]]
+id = "NOTIF-09"
+title = "Per-type notification settings"
+status = "DONE"
+requirements = ["R2"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-19"
+done_when = "Profile-wide Settings list the signed-in user's catalog types eligible for their single authoritative global role, all enabled by default; types without active producers show a clear 'Not active yet' label. A noncritical toggle off suppresses future inbox, badge, app sound, and optional push for that type; existing notices remain, and turning it on does not backfill missed events. Critical types show a clear locked-on control and always deliver to eligible recipients. Info stays inbox-only; warning/critical push still requires device opt-in. Another user's settings stay untouched; device push and NOTIF-06 sound mute remain separate. API, settings, cross-device, phone, and keyboard checks pass."
+review_note = "2026-12-01: User confirmed NOTIF-09 with one global role per user (UserProfile.role is authoritative across stores) and a 'Not active yet' label for eligible catalog types without active producers, then approved the story. Existing per-store role divergence is tracked separately as HARD-01 in deferred-work.md; preferences must follow the confirmed global role. NOTIF-19 remains the after dependency."
+build_note = "2026-12-01: BUILT. Authenticated profile-wide per-type settings default on, show future types, lock critical, and suppress only future recipient delivery through both trusted publisher and inventory projector; immutable event/recipient decisions prevent retry backfill. UI 208 tests, type-check, build, Python domain/bootstrap 110, and connected MongoDB notification/inventory 35 passed. New UI files lint clean; settings.vue retains unrelated pre-existing lint errors, with zero findings in the added section. Phone/keyboard/screen-reader HITL remains; see story-notif-09-plan.md."
+done_note = "2026-12-01: User explicitly marked NOTIF-09 DONE for NOTIF-20 build sequencing. Manual Settings phone-width, keyboard, and screen-reader checks are deferred until NOTIF-07 send_notification.sh is built; no manual result is claimed here."
+policy_note = "2026-12-01: The completed NOTIF-09 implementation has one profile-wide enabled flag, now treated as the Inbox setting. The user later confirmed a separate per-type Push switch: Info defaults OFF, Warning/Critical ON, all type Push switches user-controlled, and Critical Inbox locked ON. NOTIF-20 implements this extension; NOTIF-09's DONE status does not imply Push switches are built."
+
+[[stories]]
+id = "NOTIF-20"
+title = "Personal and worker push eligibility"
+status = "DONE"
+requirements = ["R1", "R5"]
+constraints = ["C1", "C2", "C3", "C6", "C7"]
+hitl = true
+after = "NOTIF-09"
+done_when = "Authenticated personal device subscriptions are keyed by user and endpoint, separate from store subscriptions; a personal notice queues at most one push per opted-in endpoint even if the device belongs to several stores. An isolated test fixture proves personal warning/critical push without adding a production notification type. Worker store subscriptions use UserProfile.role; a conflicting StoreUser.role denies push until HARDEN-01 repairs role consistency. Settings add a separate per-type Push toggle for every eligible catalog type: Info defaults OFF, Warning/Critical default ON, and any type may be switched ON or OFF for push while Inbox is ON. Inbox remains ON by default for all types and Critical Inbox is locked ON. Turning Inbox OFF for a noncritical type stops all future inbox and push delivery and disables that type's Push toggle in Settings. Push requires Inbox ON, its per-type toggle ON, and an eligible opted-in device; Info types such as sale.completed can push when enabled. Existing NOTIF-09 Inbox preferences, delivery history, and independent sound/device controls remain intact; settings changes affect future events and retries do not reset push state. Minimal opaque notice/stage identifiers make low and zero stock appear as distinct alerts without sensitive payload content; duplicate retries reuse the same tag. Automated preference defaults/toggles, inbox-off/push-on suppression, info-on/info-off, critical push-off with mandatory inbox, subscribe/remove, access revocation, multi-store, multi-device, and delivery tests pass. Physical desktop, Android, and iOS checks remain pending until NOTIF-07 send_notification.sh is built and are required for final human verification; do not claim them at BUILT."
+review_note = "2026-12-01: User confirmed personal push verification with an isolated warning/critical fixture and no production type; automated checks now with physical desktop/Android/iOS HITL after NOTIF-07; UserProfile.role authority (AUTH-03) with push denied on mismatched StoreUser.role until HARDEN-01. User revised push policy: Info, Warning, and Critical may push when Inbox and the per-type Push switch are ON and an eligible device is opted in; defaults are Info OFF and Warning/Critical ON. Critical Inbox stays locked ON but its Push switch is user-controlled. User confirmed that noncritical Inbox OFF stops both inbox and push delivery and disables the Push toggle in Settings. NOTIF-09 is DONE for sequencing, and NOTIF-20 owns this new Push preference extension; no application implementation is claimed by this policy revision. Revised NOTIF-20 scope approved."
+build_note = "2026-12-01: BUILT. Added per-type Push preferences for every eligible severity; personal and worker scoped device registration; publisher, inventory projector, and dispatcher eligibility checks using UserProfile.role with conflicting assignments denied; opaque encrypted notice/stage tags and safe detail navigation. Python domain/bootstrap 110, connected MongoDB notification/inventory 41, and UI 212 tests passed; UI type-check and production build passed. Focused ESLint for preference store and service-worker tests passed; broader focused lint reports Settings/push-composable style violations. Physical desktop/Android/iOS PWA push checks remain pending until NOTIF-07. See story-notif-20-plan.md."
+done_note = "The user first marked NOTIF-20 DONE for build sequencing and has now reaffirmed DONE after NOTIF-07 was built. Physical desktop, Android, and iOS push results have not been reported."
+
+[[stories]]
+id = "NOTIF-07"
+title = "Type-aware send_notification.sh test command"
+status = "DONE"
+requirements = ["R4"]
+constraints = ["C1", "C2", "C3", "C4", "C6", "C7"]
+hitl = true
+after = "NOTIF-20"
+done_when = "A local send_notification.sh wrapper accepts explicit --store-name/--store-id or --scope personal, repeated --user/--user-id, registered --type, validated repeated --param key=value, and --run-id. An exact --store-name must match one active local store. The verified sender is a clearly marked system fixture; the script cannot impersonate a user. The default is a dry-run preview of recipients, content, skipped noncritical Inbox or Push preferences, and timing with no writes; only --execute publishes through the trusted writer to N named eligible users. For system.announcement, --param message=... maps internally to approved_message and store_name comes from the selected active store; the caller cannot spoof store_name. Default test needs no parameters; --count is 1–20 and --interval-seconds is 0–60 for staged arrivals; reruns do not duplicate or reset seen/read/push state. The full command is built immediately after NOTIF-20 and exercises personal notices, per-type Inbox and Push preferences, authorized detail links, and push. --send-push explicitly requests push for any registered severity, including Info, but queues only when the recipient's per-type Push switch and eligible device opt-in permit it; Info Push defaults OFF. Reject remote/Xolo databases, ambiguous/inactive store targets, arbitrary URLs/types, and implicit broadcasts. Automated fixture tests and a disposable-store/personal inbox check pass. Test-notice cleanup is outside this story and tracked in NOTIF-23."
+policy_note = "2026-12-01: User revised push eligibility after this story was approved. The script's --send-push flag may request Info push, subject to the new per-type Push switch and device opt-in; it is never an override of recipient preference."
+review_note = "2026-12-01: User approved preview-first dry-run with --execute required to write; the full implementation is queued immediately after NOTIF-20, including personal notices, preferences, detail links, and push. The CLI accepts --param message for system.announcement, maps it to approved_message, and derives store_name from the chosen store. Cleanup is deferred to separate DRAFT story NOTIF-23. Stable test type, exact active local store names, explicit recipients, --count 1–20, and --interval-seconds 0–60 remain confirmed. No script has been built."
+build_note = "2026-12-01: BUILT. Added preview-first send_notification.sh and type-aware local fixture CLI, trusted demo producer marking, explicit recipient/store validation, stable retry IDs, safe typed actions, and preference-aware optional push. Shell syntax/help passed; Python domain/bootstrap 110, connected notification/inventory 51, and final focused fixture 10 tests passed on disposable MongoDB. Manual inbox/detail and physical desktop/Android/iOS push checks remain HITL. See story-notif-07-plan.md."
+done_note = "The user marked NOTIF-07 DONE. Manual inbox, detail, delayed arrival, and physical device checks have not been reported as completed."
+
+[[stories]]
+id = "NOTIF-23"
+title = "Marked test-notice cleanup"
+status = "DEFERRED"
+requirements = ["R4"]
+constraints = ["C1", "C2", "C4", "C6"]
+hitl = true
+after = "NOTIF-07"
+done_when = "A local LolyPos MongoDB cleanup command requires one exact run ID and one explicit scope (one store or personal). It previews without writes and requires explicit execution to delete. Select only parent notifications with the trusted demo-notifications source, metadata.fixture.marker equal to demo-notifications, metadata.fixture.run_id equal to the requested run ID, and the exact store ID or an explicitly null store_id for personal scope. Preview identifies the selected notice, recipient, and notification_delivery_decisions records. Delete only those parents and their dependent records, linked by notification_id, including decisions for recipients suppressed by Inbox settings and recipient records with pending push. Leave profile preferences, device subscriptions, business notifications, unmarked notices, other runs, and other scopes untouched. A repeated cleanup succeeds with an empty selection, and retries after an interrupted cleanup can finish without leaving orphaned fixture records. Disposable MongoDB tests cover read-only preview, execution in both scopes, matching suppression decisions, pending push, a shared run ID across stores and personal scope, unchanged business records, unmarked notices, and notices missing a scope, invalid or missing selectors, rejection of remote and Xolo targets, and cleanup followed by republishing the same run with current preferences. The user checks the preview, executes on a disposable run, and checks that the selected run is gone and a different run remains."
+review_note = "2026-12-01: User deferred NOTIF-07 test-notice cleanup to this separate story. Epic R4 traces to initiative R7; NOTIF-07 is DONE. The delivery-decision requirement comes from NOTIF-09 and deferred-work.md. [ASSUMPTION] Recommended command: ./cleanup_notification.sh --run-id ID with exactly one of --store-id ID or --scope personal, and --execute to delete. [ASSUMPTION] Recommended retention: manual cleanup only, with no scheduled expiry. Both decisions are open before approval."
+deferred_note = "User deferred cleanup because it is not needed now. See ../../backlog/deferred-work.md; this entry preserves the scope if reopened."
+
+[[stories]]
+id = "NOTIF-24"
+title = "Restore deployed Web Push and verify device delivery"
+status = "DONE"
+requirements = ["R2", "R4", "R5"]
+constraints = ["C1", "C2", "C3", "C4", "C6", "C7"]
+hitl = true
+after = ["NOTIF-03", "NOTIF-20", "NOTIF-07"]
+build_note = "Compose VAPID and API health checks passed in isolation. Nginx emitted exact worker cache headers and preserved hashed asset caching. Two deployment pytest tests, 39 push and fixture regressions on disposable MongoDB, and 212 Vitest tests passed. Physical HTTPS device and browser upgrade checks remain HITL. See story-notif-24-plan.md."
+done_note = "User marked DONE after confirming live HTTPS push delivery on a device via Cloudflare Tunnel."
+audit_note = "The running Compose API advertises the push routes but reports that VAPID keys are unavailable. The running UI serves /sw.js, /push-sw.js, and /registerSW.js with a one-year immutable cache policy from lolypos-ui/nginx.conf, so updates to these stable URLs can go stale. The Compose UI listens on HTTP and needs an HTTPS origin for desktop and mobile devices outside localhost. Existing transport tests use mocks. References: project-context.md Web Push recon, docs/deployment/docker.md#browser-notifications, and NOTIF-03 and NOTIF-20 sign-offs."
+review_note = "Approved by the user. Reviewed epic requirements R2, R4, R5 and constraints C1, C2, C3, C4, C6, C7 against project-context.md and domain rules AUTH-03, STORE-03, and NOTIF-02/04/06/07/09/10. Maintain current recipient scope, role and store checks, preference defaults, opaque payloads, and authenticated click-through. Recreate the API container to apply environment-file changes and verify the same public key across normal restarts and redeploys. Choose and record an authorized HTTPS test origin and desktop, Android, and iOS devices during manual verification. NOTIF-03, NOTIF-20, and NOTIF-07 are DONE."
+done_when = "The running API loads the intended stable VAPID configuration from deployment secrets, exposes the matching public key, and keeps that key across a routine restart. Readiness evidence excludes secret values. A deployed header check confirms that /sw.js, /push-sw.js, and /registerSW.js revalidate and that hashed build assets keep immutable caching. A browser that visited an earlier build loads the updated push handler after an upgrade. The device test app and its API are reachable through the same HTTPS origin. Use the NOTIF-07 preview and explicit --execute --send-push flow with named recipients and a disposable local fixture database. Report the origin, browser/OS, and PWA install state for desktop, Android, and iOS checks. Verify permission grant and denial, scoped device registration, an OS notification while the app is backgrounded, and a tap that opens the authenticated app and allows access to the authorized notice. Exercise an eligible worker store delivery, an eligible personal delivery with no active store, and suppression for another store or a nonrecipient. Verify an Info fixture can push when its type switch is enabled, that Push OFF or device opt-out leaves the eligible inbox notice without OS push, and that noncritical Inbox OFF suppresses both. Record live results separately from automated test evidence."
+
+[[stories]]
+id = "NOTIF-11"
+title = "Owner notice for a worker sale"
+status = "DONE"
+requirements = ["R1", "R2"]
+constraints = ["C1", "C2", "C3", "C6", "C7"]
+hitl = true
+after = ["NOTIF-10", "NOTIF-09", "NOTIF-20"]
+done_when = "Each committed sale by an authenticated WORKER in the sale's active store publishes one individual Spanish sale.completed Info notice through the trusted catalog, with the verified worker sender and global role at commit, the sale total, the store, and the stable sale ID. Each eligible active OWNER or MANAGER in that store receives independent attention state. No digest, owner or manager sale notice, failed or rolled-back sale notice, or delivery to workers, inactive members, or users in other stores. Use the profile as global role authority; a store assignment never grants a different role. Retries of the same committed sale do not duplicate delivery or reset seen, read, or push state. Inbox OFF prevents delivery; optional Info push defaults OFF and requires Inbox ON, Push ON, and a separately opted-in eligible device, with no sale details in the push payload. In this slice, clicking the notice opens recipient-authorized in-app notice detail. A sale or receipt deep link requires a server-authorized sale destination and current access checks and is outside this slice while the existing sale read endpoints lack store authorization. Automated tests cover active owner and multiple managers in one store, worker versus non-worker and failed checkout, cross-store and inactive access, per-type settings, retry, consecutive busy-store sales, and safe notice detail when the sale target is missing or unavailable. On a disposable store, manually complete a worker sale and confirm an eligible owner or manager sees one correctly labeled notice and can open its detail."
+review_note = "User requested promotion to Stage 3 readiness; APPROVED is the buildable board status. NOTIF-10, NOTIF-09, and NOTIF-20 are DONE. Per the architecture spine's recommended shape item 6 and POS-09, use notice detail until a guarded sale destination is available; sale read hardening remains in SALES-01 and HARDEN-04. AUTH-03 and STORE-03 apply to this producer without expanding it into general role, store, or sale-route hardening. Same-store fan-out verification follows STORE-01 by using one active owner and multiple managers. Return and cancellation producers stay in the sales history initiative."
+completion_note = "A committed sale means successful checkout completion. Verify that failure after inserting a sale row but before required checkout work completes creates no notification. Notification retry uses the same committed sale ID; making new checkout requests idempotent is outside this story."
+build_note = "The checkout route records verified worker completion after required work and uses durable retry and the trusted catalog for eligible active owner/manager recipients. The existing authorized notice detail opens independently of sale availability. Python domain/startup 110, Mongo-backed regressions 56, and focused Vitest 12 passed. See story-notif-11-plan.md."
+done_note = "The user verified manual worker-sale checkout and the authorized notification detail view on device and marked the story DONE."
+
+[[stories]]
+id = "NOTIF-12"
+title = "Owner notices for worker shift open and close"
+status = "BUILT"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-10"
+done_when = "Committed worker shift open and close each publish one owner/manager notice with verified sender and shift ID; system auto-close is labeled as system action. Eligible recipients receive independent delivery and can open an authorized shift/report or detail fallback. Failed/retried transitions do not duplicate; noncritical opt-outs and store scoping work; workers do not receive these owner/manager events."
+review_note = "Reviewed 2026-12-04 against domain rules POS-01, POS-02, POS-03, POS-04, NOTIF-01–03, and the notification architecture spine. Shift-open/close audience, sender, source key, auto-close label, and authorized shift/report or detail fallback are already specified. NOTIF-10 is DONE. No material unresolved decision blocks approval; source rules on current shift authorization continue to apply."
+build_note = "Committed worker shift transitions stage notices atomically with the shift write. The trusted publisher delivers once per transition to eligible owner/manager recipients, supports authorized notice detail, and retries without resetting state. 54 targeted tests against MongoDB and file-scoped Ruff passed. Manual acceptance remains open. See story-notif-12-plan.md."
+
+[[stories]]
+id = "NOTIF-22"
+title = "Cash difference notice on shift close"
+status = "DRAFT"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-12"
+done_when = "After a committed shift close produces a valid report, compare the counted closing cash with expected cash from opening cash plus cash sales plus cash credit collections minus cash expenses. A nonzero difference of either sign publishes one warning shift.cash_difference notice to each eligible active owner and manager; zero produces none. The notice shows the signed difference and currency, has a verified shift/report source, and opens an authorized report or detail fallback. Dedupe by shift and report revision so report retries do not duplicate or reset recipient state. Per-type warning opt-outs suppress future delivery; push remains device-opt-in. Positive, negative, zero, auto-close, retry, and two-store cases pass."
+
+[[stories]]
+id = "NOTIF-13"
+title = "Worker shift-ending reminder"
+status = "DRAFT"
+requirements = ["R3"]
+constraints = ["C1", "C2", "C3", "C5"]
+hitl = true
+after = "NOTIF-12"
+done_when = "The owner sets store shift-warning N in Settings from 1–60 minutes (default 5). A separate server checker runs every 15 seconds and sends one warning shift.closing_soon notice when an open scheduled shift crosses that N-minute threshold, to the assigned worker and eligible owners/managers. Each can inspect an authorized shift view or detail fallback. The warning is enabled by default and may be switched off per user; push requires device opt-in. Publish only while now is strictly before both scheduled end and actual closure; skip an already ended or closed shift even if the checker was delayed. Retries, restart, timezone, edited schedule, two-store, and delayed-check tests pass."
+
+[[stories]]
+id = "NOTIF-14"
+title = "Worker stock alert delivery"
+status = "DRAFT"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-20"
+done_when = "The existing low-stock episode can deliver independent warning notices to every eligible active worker as well as owner/manager recipients. Workers may turn off low-stock warnings; zero-stock critical delivery remains on. Worker push is attempted only for subscribed devices, with distinct zero-stage push behavior verified alongside INV-06. Authorized inventory action, no duplicate episode/stage, store switching, and worker access changes pass tests. Existing owner/manager behavior remains correct."
+
+[[stories]]
+id = "NOTIF-15"
+title = "Price-change notices for all workers"
+status = "APPROVED"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-10"
+done_when = "A committed variant price change publishes one info catalog.price_changed notice with verified user sender and revision ID to every eligible active worker, owner, and manager in that store. Each recipient has independent state and profile-wide Inbox preference; Info Push defaults OFF but may be enabled per type on an opted-in device. A tap opens the authorized product/variant or detail fallback. Failed/retried edits, CSV edits, unchanged prices, and two-store isolation are checked before user sign-off."
+review_note = "2026-12-05: Reviewed against NOTIF-01–03, NOTIF-06, NOTIF-10, NOTIF-20, initiative R6/R8, and the architecture spine. NOTIF-10 and NOTIF-20 are DONE. Direct and CSV variant price edits have defined paths through the shared price-update use case; the committed revision ID provides the source key. No material unresolved decision blocks approval. Manual acceptance remains required. See story-notif-15-plan.md."
+
+[[stories]]
+id = "NOTIF-16"
+title = "Store general announcements"
+status = "DRAFT"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-10"
+done_when = "A permissioned staff action or trusted system source publishes one info system.announcement to eligible active owners, managers, and workers with approved text, verified sender, campaign dedupe, and profile-wide Inbox and Push preferences. Each recipient can open full detail; Info Push defaults OFF but may be enabled on an opted-in device. No arbitrary URL, cross-store audience, or spoofed sender is accepted. Manual review confirms the N-recipient inbox flow."
+
+[[stories]]
+id = "NOTIF-17"
+title = "App update notices"
+status = "DRAFT"
+requirements = ["R1"]
+constraints = ["C1", "C2", "C3"]
+hitl = true
+after = "NOTIF-10"
+done_when = "An approved system release source publishes one info system.release_update notice per version and explicit recipient scope, including personal/storeless recipients, to eligible owners, managers, and workers. Profile-wide Inbox and Push preferences and dedupe work; Info Push defaults OFF but may be enabled on an opted-in device, and every tap opens full notice detail or authorized release notes. No release alert is inferred from an untrusted client version string or sent repeatedly on page load."
+
+[[stories]]
+id = "NOTIF-21"
+title = "Owner security notices for staff access changes"
+status = "DRAFT"
+requirements = ["R1", "R5"]
+constraints = ["C1", "C2", "C3", "C6", "C7"]
+hitl = true
+after = "NOTIF-10"
+done_when = "Committed store-access assignment and role changes publish one critical security.store_access_changed notice to each active owner of that store, including when a manager grants a worker access. Managers and workers are not recipients of this security type. The verified sender identifies the acting system/user without credentials; event ID dedupes retries. The critical owner notice cannot be disabled by per-type opt-out, but device push still requires opt-in. A tap opens authorized staff/change detail or a safe notice detail fallback. No store-scoped notice is sent to a user whose access was revoked. Two owners, manager grant, revocation, retry, store authorization, and critical-preference tests pass. Other security event types are outside v1."
+

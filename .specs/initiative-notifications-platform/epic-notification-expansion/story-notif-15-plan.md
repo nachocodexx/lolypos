@@ -1,6 +1,6 @@
 # NOTIF-15 plan — price-change notices for all workers
 
-Status: APPROVED on 2026-12-05. Manual acceptance remains open. Ticket: [NOTIF-15](tickets.toml). Sources: [notification initiative](../initiative-notifications-platform.md), [architecture spine](../arch-spine.md), and [domain rules](../../domain-rules.md).
+Status: BUILT on 2026-12-05. Approved on 2026-12-05. Manual acceptance remains open. Ticket: [NOTIF-15](tickets.toml). Sources: [notification initiative](../initiative-notifications-platform.md), [architecture spine](../arch-spine.md), and [domain rules](../../domain-rules.md).
 
 ## Scope
 
@@ -40,4 +40,5 @@ Status: APPROVED on 2026-12-05. Manual acceptance remains open. Ticket: [NOTIF-1
 
 ## Verification
 
-Independent QA and manual acceptance are pending. The local development handoff in `.factory/runs/NOTIF-15-dev.md` lists the changed paths and targeted checks.
+- QA passed. All 27 targeted pytest cases passed against a disposable MongoDB replica set with zero skips. Ruff passed on all 15 changed Python files after the catalog import cleanup. The local report at `.factory/runs/NOTIF-15-qa.md` records the commands and results.
+- Manual acceptance remains open. The development handoff in `.factory/runs/NOTIF-15-dev.md` records the existing aggregate write concurrency limitation.

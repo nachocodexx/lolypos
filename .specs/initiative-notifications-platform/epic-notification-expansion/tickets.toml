@@ -188,41 +188,47 @@ done_when = "The existing low-stock episode can deliver independent warning noti
 [[stories]]
 id = "NOTIF-15"
 title = "Price-change notices for all workers"
-status = "APPROVED"
+status = "BUILT"
 requirements = ["R1"]
 constraints = ["C1", "C2", "C3"]
 hitl = true
 after = "NOTIF-10"
 done_when = "A committed variant price change publishes one info catalog.price_changed notice with verified user sender and revision ID to every eligible active worker, owner, and manager in that store. Each recipient has independent state and profile-wide Inbox preference; Info Push defaults OFF but may be enabled per type on an opted-in device. A tap opens the authorized product/variant or detail fallback. Failed/retried edits, CSV edits, unchanged prices, and two-store isolation are checked before user sign-off."
 review_note = "2026-12-05: Reviewed against NOTIF-01–03, NOTIF-06, NOTIF-10, NOTIF-20, initiative R6/R8, and the architecture spine. NOTIF-10 and NOTIF-20 are DONE. Direct and CSV variant price edits have defined paths through the shared price-update use case; the committed revision ID provides the source key. No material unresolved decision blocks approval. Manual acceptance remains required. See story-notif-15-plan.md."
+build_note = "Direct and CSV edits commit scoped price revisions and publish through the trusted notification flow. QA recorded 27 passing targeted pytest cases with no skips and clean Ruff on 15 changed Python files. Manual acceptance remains open. See story-notif-15-plan.md."
 
 [[stories]]
 id = "NOTIF-16"
 title = "Store general announcements"
-status = "DRAFT"
+status = "BUILT"
 requirements = ["R1"]
 constraints = ["C1", "C2", "C3"]
 hitl = true
 after = "NOTIF-10"
 done_when = "A permissioned staff action or trusted system source publishes one info system.announcement to eligible active owners, managers, and workers with approved text, verified sender, campaign dedupe, and profile-wide Inbox and Push preferences. Each recipient can open full detail; Info Push defaults OFF but may be enabled on an opted-in device. No arbitrary URL, cross-store audience, or spoofed sender is accepted. Manual review confirms the N-recipient inbox flow."
+review_note = "Reviewed against STORE-02, STORE-03, notification domain rules NOTIF-01 through NOTIF-04, NOTIF-06 and NOTIF-10, epic R1/C1-C3, and the architecture spine. NOTIF-10 and the inherited core epic are DONE; NOTIF-20 supplies the Info Push policy. The plan records the trusted system producer as the implementation assumption permitted by the ticket. Preserve manual acceptance. See story-notif-16-plan.md."
+build_note = "The trusted operator command publishes one announcement per store and campaign. Retries preserve approved text, the initial audience, and recipient state. QA passed 36 targeted tests with zero skips and Ruff on four changed Python files. Manual acceptance remains open. See story-notif-16-plan.md."
 
 [[stories]]
 id = "NOTIF-17"
 title = "App update notices"
-status = "DRAFT"
+status = "BUILT"
 requirements = ["R1"]
 constraints = ["C1", "C2", "C3"]
 hitl = true
 after = "NOTIF-10"
 done_when = "An approved system release source publishes one info system.release_update notice per version and explicit recipient scope, including personal/storeless recipients, to eligible owners, managers, and workers. Profile-wide Inbox and Push preferences and dedupe work; Info Push defaults OFF but may be enabled on an opted-in device, and every tap opens full notice detail or authorized release notes. No release alert is inferred from an untrusted client version string or sent repeatedly on page load."
+review_note = "Reviewed against domain rules NOTIF-01 through NOTIF-10, initiative R1/R6/R8/R10 and C1/C2/C4/C5/C7/C9, epic R1/R2/R5 and C1-C3/C6-C7, and the architecture spine. NOTIF-10, NOTIF-18, NOTIF-19, NOTIF-20, and the inherited core epic are DONE; the ticket keeps its existing NOTIF-10 sequencing dependency. Scope uses an approved release version and explicit store UUID or explicitly named personal recipients; storeless publication requires a trusted verified system sender. Retries preserve recipient decisions and attention state. The specific trusted release source/approval mechanism is an [ASSUMPTION] to settle and document during build. Manual acceptance remains required. See story-notif-17-plan.md."
+build_note = "The trusted operator command publishes release notices to explicit store or personal recipients and preserves the initial audience and recipient state on retry. Scoped QA passed 47 targeted pytest cases with zero skips and Ruff on four changed Python files. UI checks were outside the QA scope. Manual acceptance remains open. See story-notif-17-plan.md."
 
 [[stories]]
 id = "NOTIF-21"
 title = "Owner security notices for staff access changes"
-status = "DRAFT"
+status = "APPROVED"
 requirements = ["R1", "R5"]
 constraints = ["C1", "C2", "C3", "C6", "C7"]
 hitl = true
 after = "NOTIF-10"
 done_when = "Committed store-access assignment and role changes publish one critical security.store_access_changed notice to each active owner of that store, including when a manager grants a worker access. Managers and workers are not recipients of this security type. The verified sender identifies the acting system/user without credentials; event ID dedupes retries. The critical owner notice cannot be disabled by per-type opt-out, but device push still requires opt-in. A tap opens authorized staff/change detail or a safe notice detail fallback. No store-scoped notice is sent to a user whose access was revoked. Two owners, manager grant, revocation, retry, store authorization, and critical-preference tests pass. Other security event types are outside v1."
+review_note = "2026-12-05 Product Owner review: APPROVED against NOTIF-01 through NOTIF-10, STORE-01/02/03, AUTH-03/AUTH-06, and initiative R1/R5/R6/R8 with C1/C2/C3/C6/C7. NOTIF-10 is DONE. Preserve trusted actor identity, affected-store scope, active-owner-only critical audience, mandatory Inbox, separately controlled Push plus device opt-in, committed-event dedupe, authorized notice detail, and no delivery to revoked staff. STORE-01 permits one active owner per store, so isolation coverage uses two separate stores with one owner each. The plan tags lifecycle event-boundary and stable key details as assumptions for build tracing. Manual acceptance remains required; see story-notif-21-plan.md."
 

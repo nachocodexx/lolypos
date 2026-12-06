@@ -430,7 +430,7 @@ board = "../initiative-notifications-platform/epic-notification-expansion/ticket
 [[stories]]
 id = "NOTIF-15"
 epic = "epic-notification-expansion"
-status = "APPROVED"
+status = "BUILT"
 hitl = true
 after = "NOTIF-10"
 board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
@@ -438,7 +438,7 @@ board = "../initiative-notifications-platform/epic-notification-expansion/ticket
 [[stories]]
 id = "NOTIF-16"
 epic = "epic-notification-expansion"
-status = "DRAFT"
+status = "BUILT"
 hitl = true
 after = "NOTIF-10"
 board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
@@ -446,7 +446,7 @@ board = "../initiative-notifications-platform/epic-notification-expansion/ticket
 [[stories]]
 id = "NOTIF-17"
 epic = "epic-notification-expansion"
-status = "DRAFT"
+status = "BUILT"
 hitl = true
 after = "NOTIF-10"
 board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
@@ -454,10 +454,11 @@ board = "../initiative-notifications-platform/epic-notification-expansion/ticket
 [[stories]]
 id = "NOTIF-21"
 epic = "epic-notification-expansion"
-status = "DRAFT"
+status = "APPROVED"
 hitl = true
 after = "NOTIF-10"
 board = "../initiative-notifications-platform/epic-notification-expansion/tickets.toml"
+review_note = "2026-12-05 Product Owner review: APPROVED against NOTIF-01 through NOTIF-10, STORE-01/02/03, AUTH-03/AUTH-06, and initiative R1/R5/R6/R8 with C1/C2/C3/C6/C7. NOTIF-10 is DONE and remains the sequencing dependency. Approved scope keeps the trusted actor, active-owner-only critical notice, affected-store scope, mandatory Inbox, Push switch plus device opt-in, event retry dedupe, and no delivery to revoked staff. Two separate stores with one owner each verify isolation because STORE-01 allows one active owner per store. The build plan records lifecycle/event-key assumptions for implementation tracing. Manual acceptance remains required; see story-notif-21-plan.md."
 
 
 [[epics]]

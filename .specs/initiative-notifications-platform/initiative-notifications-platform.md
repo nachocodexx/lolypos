@@ -89,7 +89,7 @@ Statuses and HITL flags follow the master backlog and the matching epic boards.
 | NOTIF-22 | Cash difference notice on shift close | Warns owners and managers when a closed shift has any cash difference. | DRAFT | Yes |
 | NOTIF-13 | Worker shift-ending reminder | Warns the worker and eligible owners and managers before a scheduled shift ends using the owner's chosen lead time. | DRAFT | Yes |
 | NOTIF-14 | Worker stock alert delivery | Delivers eligible low-stock and zero-stock alerts to workers without duplicate episodes. | DRAFT | Yes |
-| NOTIF-15 | Price-change notices for all workers | Tells store staff when a variant price changes, with a product link. | APPROVED | Yes |
-| NOTIF-16 | Store general announcements | Sends approved store announcements to eligible staff inboxes. | DRAFT | Yes |
-| NOTIF-17 | App update notices | Sends one approved app update notice per release to selected recipients. | DRAFT | Yes |
-| NOTIF-21 | Owner security notices for staff access changes | Sends mandatory critical notices to store owners when staff access changes. | DRAFT | Yes |
+| NOTIF-15 | Price-change notices for all workers | Tells store staff when a variant price changes, with a product link. | BUILT | Yes |
+| NOTIF-16 | Store general announcements | Sends approved store announcements to eligible staff inboxes. | BUILT | Yes |
+| NOTIF-17 | App update notices | Sends one approved app update notice per release to explicitly selected recipients. | BUILT | Yes |
+| NOTIF-21 | Owner security notices for staff access changes | Sends a critical, owner-only notice after committed staff access changes, respecting store scope and revocation. | APPROVED | Yes |
